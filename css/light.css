@@ -12,6 +12,9 @@
 	--list-2: 193, 177, 150 !important;
 	--fonts: #1a1a1a;
 	--msg-hover: #D6D3CB;
+	--text-contrast: #111111;
+	--text-contrast-muted: rgba(0, 0, 0, 0.8);
+	--text-shadow-contrast: 0 1px 2px rgba(255, 255, 255, 0.55);
 
 	/* Surface Colors */
 	--md-sys-color-surface: rgb(249, 249, 255);
@@ -79,6 +82,53 @@
 	--glass-blur: 20px;
 	--glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 	--glass-highlight: rgba(255, 255, 255, 0.8);
+
+	/* Adaptive Glass Tokens (Light) */
+	--glass-tint: rgb(246, 248, 252);
+	--glass-light-boost: 16%;
+	--glass-pane-brightness: 1.04;
+	--glass-pill-brightness: 1.02;
+	--glass-rim-top: rgba(255, 255, 255, 0.82);
+	--glass-rim-edge: rgba(255, 255, 255, 0.45);
+	--glass-rim-bottom: rgba(0, 0, 0, 0.10);
+	--glass-acrylic-rim-top: rgba(255, 255, 255, 0.70);
+	--glass-acrylic-rim-edge: rgba(0, 0, 0, 0.08);
+	--glass-shadow-pane: 0 0 0 1px rgba(0, 0, 0, 0.05);
+	--glass-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06);
+	--glass-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+
+	/* Morph Nav Menu (Light) */
+	--leimu-morph-bg-host: rgba(248, 249, 253, 0.94);
+	--leimu-morph-bg-inpage: rgba(var(--main), 0.72);
+	--leimu-morph-border: rgba(0, 0, 0, 0.10);
+	--leimu-morph-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+	--leimu-morph-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
+	--leimu-morph-text: var(--fonts, #1a1a1a);
+	--leimu-morph-item-hover: rgba(0, 0, 0, 0.10);
+	--leimu-morph-item-hover-text: #000000;
+	--leimu-morph-sep: rgba(0, 0, 0, 0.12);
+	--leimu-morph-trigger-active: rgba(0, 0, 0, 0.08);
+
+	/* Friends & Chat Tokens (Light) */
+	--fl-accent: var(--md-sys-color-primary, rgb(65, 95, 145));
+	--fl-text: var(--text-contrast, #111111);
+	--fl-text-muted: rgba(17, 24, 39, 0.76);
+	--fl-text-dim: rgba(17, 24, 39, 0.56);
+	--fl-hover: rgba(0, 0, 0, 0.07);
+	--fl-subtle: rgba(0, 0, 0, 0.04);
+	--fl-selected: color-mix(in srgb, var(--fl-accent) 22%, transparent);
+	--fl-online: #0284c7;
+	--fl-ingame: #15803d;
+	--fl-ingame-rail: #16a34a;
+	--fl-ingame-bg: rgba(22, 163, 74, 0.14);
+	--fl-away: #b45309;
+	--fl-away-rail: #d97706;
+	--fl-away-bg: rgba(217, 119, 6, 0.14);
+	--fl-offline: #64748b;
+	--fl-danger: #dc2626;
+	--fl-status-ring: rgb(246, 248, 252);
+	--fl-scrollbar: rgba(0, 0, 0, 0.18);
+	--fl-scrollbar-hover: rgba(0, 0, 0, 0.34);
 }
 
 
@@ -86,8 +136,9 @@
 	color: rgb(0, 0, 0) !important;
 }
 
-.friendlist *:not(.online *), .multiChatDialog *:not(.online *) {
-	color: rgb(0, 0, 0) !important;
+.friendlist,
+.multiChatDialog {
+	color: var(--fl-text, #111111);
 }
 
 ._2Dd4T78PcCTUVgOtDGFY5j {
@@ -117,7 +168,7 @@
 
 /* Game List - Not Installed Text */
 ._2-O4ZG0KrnSrzISHBKctFQ._5YTBr7WwIfzVU_3nUtAph ._1vO6BoiVslZgs1kqDGdUs8 > span {
-	color: #d0d0d0 !important;
+	color: #333333 !important;
 }
 
 ._1HZy7BvOZuPT8feUwadL4W, .LibriMVXcLl1HB60ZUp78 {
@@ -147,20 +198,26 @@
 /* Dropdown Menu Text */
 ._2yAm5LY_eu-Vg_52l0HFlM *,
 .PP7LM0Ow1K5qkR8WElLpt *,
-._2EstNjFIIZm_WUSKm5Wt7n * {
+._2EstNjFIIZm_WUSKm5Wt7n *,
+.DialogMenuPosition * {
 	color: #1a1a1a !important;
 }
 
-/* Dropdown Menu Item Hover */
+/* Dropdown Menu Item Hover & Focus */
 .popup_menu_item:hover,
 ._2yAm5LY_eu-Vg_52l0HFlM .popup_menu_item:hover,
-.PP7LM0Ow1K5qkR8WElLpt .popup_menu_item:hover {
+.PP7LM0Ow1K5qkR8WElLpt .popup_menu_item:hover,
+.contextMenuItem:hover,
+.DialogMenuPosition ._DialogInputContainer > button:hover,
+.DialogMenuPosition ._DialogInputContainer > button:focus,
+.PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container:hover {
 	background-color: rgba(0, 0, 0, 0.15) !important;
 	color: #000000 !important;
 }
 
 /* Light Theme Menu Background */
 ._2yAm5LY_eu-Vg_52l0HFlM,
-.PP7LM0Ow1K5qkR8WElLpt {
+.PP7LM0Ow1K5qkR8WElLpt,
+.DialogMenuPosition {
 	background: rgba(255, 255, 255, 0.85) !important;
 }

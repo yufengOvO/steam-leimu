@@ -30,10 +30,10 @@ body {
 .popup_menu,
 .popup_block_new,
 .store_nav .popup_menu {
-	border-radius: var(--corner-radius-medium) !important;
-	background: rgba(var(--main), 0.9) !important;
-	backdrop-filter: blur(12px) !important;
-	-webkit-backdrop-filter: blur(12px) !important;
+	border-radius: var(--corner-radius-large, 16px) !important;
+	background: rgba(var(--main), 0.7) !important;
+	backdrop-filter: blur(20px) !important;
+	-webkit-backdrop-filter: blur(20px) !important;
 	box-shadow: unset !important;
 	border: unset !important;
 	overflow: hidden !important;
@@ -42,8 +42,8 @@ body {
 /* Dropdown Menu Items */
 .popup_menu_item,
 .store_nav .popup_menu_item {
-	border-radius: var(--corner-radius-extra-small) !important;
-	margin: 2px 4px !important;
+	border-radius: var(--corner-radius-medium, 12px) !important;
+	margin: 0 !important;
 }
 
 .popup_menu_item:hover,
@@ -54,7 +54,8 @@ body {
 /* Dropdown Menu Body */
 .popup_body,
 .popup_block_new .popup_body {
-	border-radius: var(--corner-radius-medium) !important;
+	border-radius: var(--corner-radius-large, 16px) !important;
+	padding: 4px !important;
 	background: transparent !important;
 	border: unset !important;
 }

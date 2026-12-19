@@ -1,20 +1,215 @@
 /* ========================================
-   Menu Styles
+   Menu Styles (Popups, Dropdowns & Notifications)
    ======================================== */
 
-/* Popup Container */
-._2yAm5LY_eu-Vg_52l0HFlM,
-.PP7LM0Ow1K5qkR8WElLpt {
-	border-radius: var(--corner-radius-large, 16px) !important;
-	overflow: hidden !important;
-	background: rgba(var(--main), 0.7) !important;
-	backdrop-filter: blur(20px) !important;
-	-webkit-backdrop-filter: blur(20px) !important;
+:root {
+	--lm-menu-unroll: 240ms;
+	--lm-item-dur: 190ms;
+	--lm-item-start: 50ms;
+	--lm-item-step: 20ms;
+	--lm-item-spread: 220ms;
+	--lm-menu-close: 160ms;
 }
 
-/* Inner Container */
-._2EstNjFIIZm_WUSKm5Wt7n {
+/* Transparent Window Frame for Standalone Popup Windows */
+html._75X6HzwBhoc-,
+html._75X6HzwBhoc- body,
+._75X6HzwBhoc-,
+.YdiQsZuXg2E-,
+.apbdBQdS9vE- {
+	background: transparent !important;
+}
+
+/* Popup & Dropdown Container */
+._2yAm5LY_eu-Vg_52l0HFlM,
+.PP7LM0Ow1K5qkR8WElLpt,
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-),
+.DialogMenuPosition {
+	box-sizing: border-box;
+	border: none !important;
+	border-radius: var(--corner-radius-large, 16px) !important;
+	overflow: hidden !important;
+	background: rgba(var(--main), 0.6) !important;
+	backdrop-filter: blur(16px) !important;
+	-webkit-backdrop-filter: blur(16px) !important;
+	box-shadow:
+		inset 0 0 0 1px var(--leimu-morph-border, rgba(255, 255, 255, 0.14)),
+		var(--leimu-morph-sheen, inset 0 1px 0 rgba(255, 255, 255, 0.12)),
+		0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Standalone OS Popup Windows (Add Game, Tray Menu, Context Menus, Notifications Menu):
+   Desktop popup windows cannot cross-window blur; use high-craft tinted glass surface + specular rim. */
+html._75X6HzwBhoc- ._2yAm5LY_eu-Vg_52l0HFlM,
+html._75X6HzwBhoc- .PP7LM0Ow1K5qkR8WElLpt,
+html._75X6HzwBhoc- :is(.JFSzUCtMXFw-, .tWKaLgB0owM-) {
+	background: var(--leimu-morph-bg-host, rgba(18, 21, 28, 0.94)) !important;
+	box-shadow:
+		inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.28)),
+		inset 0 0 0 1px var(--leimu-morph-border, rgba(255, 255, 255, 0.14)),
+		inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.22)),
+		0 2px 6px rgba(0, 0, 0, 0.28) !important;
+	overflow-x: hidden !important;
+	overflow-y: auto !important;
+}
+
+.DialogMenuPosition {
+	overflow-x: hidden !important;
+	overflow-y: auto !important;
+}
+
+/* Inner Container (Context Menus & All Dialog Dropdowns) */
+._2EstNjFIIZm_WUSKm5Wt7n,
+.DesktopUI ._2EstNjFIIZm_WUSKm5Wt7n,
+.DesktopUI .DialogMenuPosition > div,
+.DesktopUI .DialogMenuPosition > ._DialogInputContainer,
+.DesktopUI .DialogMenuPosition .AWM2T-sfNd0-._DialogInputContainer,
+.DialogMenuPosition > ._DialogInputContainer,
+.DialogMenuPosition .AWM2T-sfNd0-._DialogInputContainer {
 	border-radius: var(--corner-radius-large, 16px) !important;
 	overflow: hidden !important;
 	background: transparent !important;
+	padding: 4px !important;
+	box-shadow: none !important;
+}
+
+/* Menu & Dropdown Items */
+._2yAm5LY_eu-Vg_52l0HFlM .contextMenuItem,
+.PP7LM0Ow1K5qkR8WElLpt .contextMenuItem,
+._2EstNjFIIZm_WUSKm5Wt7n .contextMenuItem,
+.contextMenuItem,
+._76JQCA2LSJ0-,
+.DialogMenuPosition ._DialogInputContainer > button,
+.AWM2T-sfNd0- .S7ceo4XABGY-,
+.Y-UitQZyw1I- .v-diYmvQeTY-,
+.mT9IdiktM58- .-Q70IKhkxYU-,
+.PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container,
+._2yAm5LY_eu-Vg_52l0HFlM .DialogCheckbox_Container {
+	border-radius: var(--corner-radius-medium, 12px) !important;
+}
+
+/* Remove Curved Item Borders & Render Straight Inset Separators */
+._1PjdoSdI-Ds-._1PjdoSdI-Ds- + ._76JQCA2LSJ0-,
+.contextMenuItem,
+._76JQCA2LSJ0- {
+	border-top: none !important;
+	border-bottom: none !important;
+}
+
+._1PjdoSdI-Ds-:not(:first-child):not(:last-child) {
+	height: 1px !important;
+	margin: 0 12px !important;
+	background-color: var(--leimu-morph-sep, rgba(150, 150, 150, 0.35)) !important;
+}
+
+/* ========================================
+   Notifications Menu & Desktop Toast Cards
+   ======================================== */
+
+/* Strip Steam's opaque inner panel inside Notifications Menu */
+.utQL2z8t8js- {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+/* Desktop Notification Toasts (standalone transparent window) */
+.CXb21c2ZXTU- {
+	box-sizing: border-box;
+	background: var(--leimu-morph-bg-host, rgba(18, 21, 28, 0.94)) !important;
+	border-radius: var(--corner-radius-large, 16px) !important;
+	box-shadow:
+		inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.28)),
+		inset 0 0 0 1px var(--leimu-morph-border, rgba(255, 255, 255, 0.14)),
+		inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.22)) !important;
+	overflow: hidden !important;
+}
+
+/* Hide redundant Steam watermark logo inside desktop toast */
+.FVX0fiKw0DU- {
+	display: none !important;
+}
+
+.CXb21c2ZXTU- :is(._7RrKcAtiPe4-, .PqHuV1F7Sv8-, .ZNq5W-8f7zI-, .-zer0dmCap8-) {
+	padding: 10px 12px !important;
+	background: transparent !important;
+}
+
+.CXb21c2ZXTU- img:is(.EMODpr0Dv34-, .XA47jRZ-kl4-, .wtEvuR05t3A-, .xtE8KTSnKUA-) {
+	border-radius: var(--corner-radius-small, 8px) !important;
+}
+
+/* ========================================
+   Popup & Dropdown Open / Close Cascade Animations
+   ======================================== */
+
+@keyframes leimu-menu-unroll {
+	from { clip-path: inset(-60px -60px 100% -60px); }
+	to   { clip-path: inset(-60px); }
+}
+
+@keyframes leimu-menu-rollup {
+	from { clip-path: inset(-60px); opacity: 1; }
+	to   { clip-path: inset(-60px -60px 100% -60px); opacity: 0; }
+}
+
+@keyframes leimu-menu-unroll-up {
+	from { clip-path: inset(100% -60px -60px -60px); }
+	to   { clip-path: inset(-60px); }
+}
+
+@keyframes leimu-menu-rolldown {
+	from { clip-path: inset(-60px); opacity: 1; }
+	to   { clip-path: inset(100% -60px -60px -60px); opacity: 0; }
+}
+
+@keyframes leimu-item-in {
+	from { opacity: 0; transform: translateY(-8px); }
+	to   { opacity: 1; transform: none; }
+}
+
+@keyframes leimu-item-in-up {
+	from { opacity: 0; transform: translateY(8px); }
+	to   { opacity: 1; transform: none; }
+}
+
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).ready,
+.DialogMenuPosition.ready {
+	animation: leimu-menu-unroll var(--lm-menu-unroll) cubic-bezier(0.25, 0.7, 0.25, 1) backwards;
+}
+
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).ready :is(._76JQCA2LSJ0-, .O19fZ13-A5w-) {
+	animation: leimu-item-in var(--lm-item-dur) cubic-bezier(0.25, 0.7, 0.25, 1)
+		calc(var(--lm-item-start) + var(--lm-i, 0) *
+			min(var(--lm-item-step), var(--lm-item-spread) / max(var(--lm-n, 1) - 1, 1)))
+		backwards;
+}
+
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).lm-closing {
+	animation: leimu-menu-rollup var(--lm-menu-close) cubic-bezier(0.4, 0, 0.9, 0.6) forwards !important;
+	pointer-events: none !important;
+}
+
+/* Upward-opening menus (Tray Menu, "+ Add a Game", menus flipped above cursor) */
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).ready.lm-up {
+	animation-name: leimu-menu-unroll-up;
+}
+
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).ready.lm-up :is(._76JQCA2LSJ0-, .O19fZ13-A5w-) {
+	animation-name: leimu-item-in-up;
+	animation-delay: calc(var(--lm-item-start) + (var(--lm-n, 1) - 1 - var(--lm-i, 0)) *
+		min(var(--lm-item-step), var(--lm-item-spread) / max(var(--lm-n, 1) - 1, 1)));
+}
+
+:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).lm-up.lm-closing {
+	animation-name: leimu-menu-rolldown !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).ready,
+	:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).lm-closing,
+	.DialogMenuPosition.ready,
+	:is(.JFSzUCtMXFw-, .tWKaLgB0owM-).ready :is(._76JQCA2LSJ0-, .O19fZ13-A5w-) {
+		animation: none !important;
+	}
 }

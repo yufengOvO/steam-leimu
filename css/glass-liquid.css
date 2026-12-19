@@ -1,0 +1,437 @@
+/* ========================================
+   Steam Leimu — Liquid Glass Material
+   Low blur, specular rim light, and SVG SDF edge refraction (js/liquid-glass.js).
+   ======================================== */
+
+:root {
+    --leimu-liquid: 1;
+    --leimu-glass-mode: liquid;
+
+    --leimu-float-gap: 8px;
+    --leimu-capsule-h: 32px;
+    --leimu-pill-h: 34px;
+    --leimu-pane-radius: calc(var(--corner-radius-large, 16px) * 1.15);
+
+    --leimu-liquid-content-alpha: min(calc(max(var(--leimu-liquid-alpha, 20%) - 2%, 0%) + var(--glass-light-boost, 0%)), 80%);
+    --leimu-liquid-pill-alpha: min(calc(var(--leimu-liquid-alpha, 20%) + 15% + var(--glass-light-boost, 0%)), 90%);
+    --leimu-liquid-sidebar-alpha: min(calc(var(--leimu-liquid-alpha, 20%) + 32% + var(--glass-light-boost, 0%)), 88%);
+    --leimu-liquid-pane-alpha: var(--leimu-liquid-content-alpha);
+    --leimu-liquid-menu-alpha: min(calc(var(--leimu-liquid-alpha, 20%) + 40% + var(--glass-light-boost, 0%)), 92%);
+
+    --leimu-liquid-tone: blur(calc(var(--leimu-liquid-blur, 2px) + 6px)) saturate(1.4) brightness(var(--glass-pane-brightness, 1.04));
+    --leimu-liquid-pill-tone: blur(calc(var(--leimu-liquid-blur, 2px) + 4px)) saturate(1.38) brightness(var(--glass-pill-brightness, 0.96));
+    --leimu-liquid-menu-tone: blur(calc(var(--leimu-liquid-blur, 2px) + 14px)) saturate(1.45) brightness(var(--glass-pane-brightness, 1.04));
+
+    --fl-pane-bg: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 28% + var(--glass-light-boost, 0%)), 88%), transparent);
+    --fl-header-bg: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 36% + var(--glass-light-boost, 0%)), 90%), transparent);
+    --fl-capsule-bg: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 38% + var(--glass-light-boost, 0%)), 92%), transparent);
+    --fl-bubble-bg: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 30% + var(--glass-light-boost, 0%)), 90%), transparent);
+    --fl-pane-filter: blur(calc(var(--leimu-liquid-blur, 2px) + 8px)) saturate(1.4) brightness(var(--glass-pane-brightness, 1.04));
+    --fl-bubble-filter: blur(calc(var(--leimu-liquid-blur, 2px) + 4px)) saturate(1.3);
+    --fl-capsule-filter: blur(calc(var(--leimu-liquid-blur, 2px) + 14px)) saturate(1.45) brightness(var(--glass-pane-brightness, 1.04));
+    --fl-pane-noise: none;
+    --fl-pane-rim: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)), inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)), inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25));
+}
+
+/* Hide Acrylic-only sliders in Millennium settings */
+[data-condition="Acrylic Blur"],
+[data-condition="Acrylic Opacity"] {
+    display: none !important;
+}
+
+/* ---- Transparent Chrome & Wrappers ---- */
+
+html .d6lC1DgobB8-,
+html ._3Z7VQ1IMk4E3HsHvrkLNgo,
+html .UkR3sY319PuaUNuUWks2K,
+html ._3vCzSrrXZzZjVJFZNg9SGu,
+html ._--1xTZwIX4E-,
+html :is(.f7KGyeBH-8k-, .vkanknXlxnc-),
+html :is(._2gPq-s1mOX4-, .OnJ8dHEJeWk-),
+html ._20QAC4WMXm8qFE8waUT5oo,
+html .jMO7czlJARs-,
+html .OMX-rn-oGME-,
+html ._3x1HklzyDs4TEjACrRO2tB,
+html ._2Dd4T78PcCTUVgOtDGFY5j,
+html ._2g5K_hJWc7jVo81zuejhk2 {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html .d6lC1DgobB8-,
+html ._--1xTZwIX4E-,
+html :is(.OzdLja6bRd4-, .Ts7QPz3pNsA-) {
+    border-top: none !important;
+}
+
+html .XE0-5ReyAJc- {
+    overflow: visible !important;
+}
+
+html .HlxcAb-IEBU- ._1vRnipgcEJM- {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Column resizer between floating panes */
+html :is(.ziAjaKR84OY-, .O6-bj2KvXcU-) {
+    height: calc(100% - 2 * var(--leimu-float-gap));
+    margin: var(--leimu-float-gap) 0;
+    border-radius: 999px;
+    background-color: transparent !important;
+}
+
+/* ---- Floating Library Panes ---- */
+
+/* Left game list pane: keep overflow visible & z-index above right pane
+   so the advanced filter flyout (.FUKKf8hvFls-) is never clipped. */
+html .jsz9DAW75D8- {
+    position: relative;
+    box-sizing: border-box;
+    height: calc(100% - 2 * var(--leimu-float-gap)) !important;
+    margin: var(--leimu-float-gap) 3px var(--leimu-float-gap) var(--leimu-float-gap);
+    padding: 10px 2px 4px;
+    border: none !important;
+    border-radius: var(--leimu-pane-radius) !important;
+    overflow: visible !important;
+    z-index: 2;
+    background: color-mix(in srgb, var(--glass-tint, #121722) var(--leimu-liquid-sidebar-alpha), transparent) !important;
+    background-image: none !important;
+    backdrop-filter: var(--leimu-liquid-tone);
+    -webkit-backdrop-filter: var(--leimu-liquid-tone);
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25)) !important;
+}
+
+html.leimu-liquid-ready .jsz9DAW75D8- {
+    backdrop-filter: url(#leimu-liquid) var(--leimu-liquid-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid) var(--leimu-liquid-tone);
+}
+
+html .jsz9DAW75D8- .ReactVirtualized__Grid {
+    border-radius: 0 0 calc(var(--leimu-pane-radius) - 2px) calc(var(--leimu-pane-radius) - 2px);
+}
+
+/* Unified Soft Glass Sidebar Controls (Home, Collections, Filter Dropdown, Toggles, Search) */
+html .B9s47JCLQwQ-,
+html ._74kpZ34FrZw- .RcfQhG7l5pc-,
+html ._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s-,
+html .S-tynbigxQA- .DialogTextInputBase,
+html .jMO7czlJARs- .CZ3RkTDychM- {
+    background: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 16% + var(--glass-light-boost, 0%)), 85%), transparent) !important;
+    border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+    box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.18)) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+html .B9s47JCLQwQ-:hover,
+html ._74kpZ34FrZw- .RcfQhG7l5pc-:hover,
+html ._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s-:hover,
+html .S-tynbigxQA- .DialogTextInputBase:hover,
+html .jMO7czlJARs- .CZ3RkTDychM-:hover {
+    background: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 28% + var(--glass-light-boost, 0%)), 92%), transparent) !important;
+}
+
+html .B9s47JCLQwQ-.BEV02P-kgMM- {
+    background: color-mix(in srgb, var(--md-sys-color-primary, #aac7ff) 24%, color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 22% + var(--glass-light-boost, 0%)), 88%), transparent)) !important;
+    border-color: color-mix(in srgb, var(--md-sys-color-primary, #aac7ff) 45%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12))) !important;
+}
+
+html .S-tynbigxQA- .DialogTextInputBase,
+html .jMO7czlJARs- .CZ3RkTDychM- {
+    border-radius: var(--corner-radius-small, 8px) !important;
+}
+
+html .S-tynbigxQA- .DialogTextInputBase:focus {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary, #aac7ff) 65%, transparent) !important;
+}
+
+/* Right library pane: no backdrop-filter for scroll performance;
+   specular rim sits on ::after above scrolled covers and heroes. */
+html :is(.YohatNk4kL4-, ._5vCM-W9orgY-) {
+    position: relative;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    width: auto !important;
+    height: auto !important;
+    margin: var(--leimu-float-gap) var(--leimu-float-gap) var(--leimu-float-gap) 3px;
+    overflow: hidden !important;
+    border-radius: var(--leimu-pane-radius) !important;
+    background: color-mix(in srgb, var(--glass-tint, #121722) var(--leimu-liquid-content-alpha), transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: var(--glass-shadow-pane, none) !important;
+}
+
+html :is(.YohatNk4kL4-, ._5vCM-W9orgY-)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 20;
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25));
+}
+
+/* ---- Title Bar Capsules & URL Bar (Native Flex Flow) ---- */
+
+html .oLRWSnXHl10- {
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: calc(var(--leimu-capsule-h) + var(--leimu-float-gap));
+    padding-top: var(--leimu-float-gap) !important;
+}
+
+html .oLRWSnXHl10- > .wea-05Lcymo-,
+html .oLRWSnXHl10- > .vhl-71y9Fbg- {
+    box-sizing: border-box;
+    align-self: center;
+    align-items: center;
+    height: var(--leimu-capsule-h);
+    margin-top: 0 !important;
+    padding: 0 6px;
+}
+
+html .oLRWSnXHl10- > .wea-05Lcymo- {
+    margin-left: var(--leimu-float-gap);
+}
+
+html .oLRWSnXHl10- > .vhl-71y9Fbg- {
+    margin-right: 8px !important;
+    gap: 4px;
+}
+
+html .AvYYV-KXj-0- {
+    position: relative;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: calc(100% - 16px);
+    height: calc(var(--leimu-capsule-h) + 4px) !important;
+    min-height: 0 !important;
+    align-self: flex-start;
+    margin: 8px auto 6px var(--leimu-float-gap);
+    padding: 0 10px !important;
+    align-items: center;
+}
+
+html .AvYYV-KXj-0- > .TeJUR2Ktcfk- {
+    width: auto;
+    height: 100%;
+    flex-grow: 0;
+    align-items: center;
+}
+
+html .AvYYV-KXj-0- > .TeJUR2Ktcfk- > svg {
+    padding-bottom: 0 !important;
+}
+
+html .AvYYV-KXj-0- .S6nGVtyaaOo- {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 100% !important;
+}
+
+html .AvYYV-KXj-0- ._7Ncqx72nJZs- {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 100% !important;
+    line-height: 1.15 !important;
+}
+
+html .AvYYV-KXj-0- ._7Ncqx72nJZs-::after {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 2px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+}
+
+html.MillenniumWindow_MainSteamWindow .title-bar-actions {
+    box-sizing: border-box;
+    height: var(--leimu-capsule-h) !important;
+    margin: 0 8px 0 0 !important;
+    padding: 0 4px;
+    align-items: center;
+    gap: 4px;
+}
+
+html .AG1LMhd36Ls- {
+    overflow: visible !important;
+}
+
+html .AG1LMhd36Ls- ._2qaCGzBcyVI- {
+    position: relative;
+    z-index: 25;
+    box-sizing: border-box;
+    align-self: flex-start;
+    align-items: center;
+    overflow: hidden;
+    width: fit-content;
+    max-width: calc(100% - var(--leimu-nav-w, 350px) - 3 * var(--leimu-float-gap));
+    height: calc(var(--leimu-capsule-h) + 4px);
+    margin: calc(-1 * (var(--leimu-capsule-h) + 10px)) var(--leimu-float-gap) 6px calc(var(--leimu-nav-w, 350px) + 2 * var(--leimu-float-gap));
+    padding: 0 10px !important;
+}
+
+html .oLRWSnXHl10- > .wea-05Lcymo-,
+html .AvYYV-KXj-0-,
+html .oLRWSnXHl10- > .vhl-71y9Fbg-,
+html.MillenniumWindow_MainSteamWindow .title-bar-actions,
+html .AG1LMhd36Ls- ._2qaCGzBcyVI- {
+    background: color-mix(in srgb, var(--glass-tint, #121722) var(--leimu-liquid-pill-alpha), transparent) !important;
+    border-color: transparent !important;
+    border-radius: 999px !important;
+    backdrop-filter: var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: var(--leimu-liquid-pill-tone);
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25)),
+        var(--glass-shadow-pill, 0 6px 18px rgba(0, 0, 0, 0.32)) !important;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+}
+
+html.leimu-liquid-menus-ready .oLRWSnXHl10- > .wea-05Lcymo- {
+    backdrop-filter: url(#leimu-liquid-menus) var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid-menus) var(--leimu-liquid-pill-tone);
+}
+
+html.leimu-liquid-nav-ready .AvYYV-KXj-0- {
+    backdrop-filter: url(#leimu-liquid-nav) var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid-nav) var(--leimu-liquid-pill-tone);
+}
+
+html.leimu-liquid-controls-ready .oLRWSnXHl10- > .vhl-71y9Fbg- {
+    backdrop-filter: url(#leimu-liquid-controls) var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid-controls) var(--leimu-liquid-pill-tone);
+}
+
+html.leimu-liquid-window-ready .title-bar-actions {
+    backdrop-filter: url(#leimu-liquid-window) var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid-window) var(--leimu-liquid-pill-tone);
+}
+
+html.leimu-liquid-url-ready .AG1LMhd36Ls- ._2qaCGzBcyVI- {
+    backdrop-filter: url(#leimu-liquid-url) var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid-url) var(--leimu-liquid-pill-tone);
+}
+
+/* ---- Bottom Bar Capsules (Native Flex Flow) ---- */
+
+html ._--1xTZwIX4E- {
+    position: relative;
+    height: auto !important;
+    min-height: 0 !important;
+    align-items: center;
+    padding: 4px var(--leimu-float-gap) var(--leimu-float-gap) !important;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+}
+
+html .HlivdmRReCw-,
+html .sefPSwJDinI-,
+html .h6ztqgqtW-M- {
+    box-sizing: border-box;
+    height: var(--leimu-pill-h);
+    padding: 0 14px;
+    align-items: center;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--glass-tint, #121722) var(--leimu-liquid-pill-alpha), transparent) !important;
+    backdrop-filter: var(--leimu-liquid-pill-tone);
+    -webkit-backdrop-filter: var(--leimu-liquid-pill-tone);
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25)),
+        var(--glass-shadow-pill, 0 6px 18px rgba(0, 0, 0, 0.32)) !important;
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html .sefPSwJDinI- {
+    flex: 0 1 560px;
+    margin: 0 auto;
+    padding: 0 !important;
+    justify-content: center;
+}
+
+html .sefPSwJDinI- > div {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    padding: 0 16px !important;
+    justify-content: center;
+}
+
+html .HlivdmRReCw-:hover,
+html .sefPSwJDinI-:hover,
+html .h6ztqgqtW-M-:hover {
+    background: color-mix(in srgb, var(--glass-tint, #121722) min(calc(var(--leimu-liquid-alpha, 20%) + 18% + var(--glass-light-boost, 0%)), 92%), transparent) !important;
+}
+
+/* ---- In-Page Dropdowns, Filter Flyout & Morph Menu ---- */
+
+html.MillenniumWindow_MainSteamWindow .DialogMenuPosition,
+html.MillenniumWindow_MainSteamWindow :is(.JFSzUCtMXFw-, .tWKaLgB0owM-),
+html.MillenniumWindow_MainSteamWindow ._3jpwJsAoUYI- {
+    background: color-mix(in srgb, var(--glass-tint, #121722) var(--leimu-liquid-menu-alpha), transparent) !important;
+    border: none !important;
+    border-radius: var(--corner-radius-large, 16px) !important;
+    backdrop-filter: var(--leimu-liquid-menu-tone) !important;
+    -webkit-backdrop-filter: var(--leimu-liquid-menu-tone) !important;
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25)),
+        var(--glass-shadow-menu, 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25)) !important;
+}
+
+html.MillenniumWindow_MainSteamWindow .DialogMenuPosition {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+/* Advanced filter flyout */
+html .FUKKf8hvFls- {
+    background: color-mix(in srgb, var(--glass-tint, #121722) 88%, transparent) !important;
+    border: none !important;
+    border-radius: var(--corner-radius-large, 16px) !important;
+    backdrop-filter: blur(max(var(--leimu-liquid-blur, 2px), 16px)) saturate(1.4) brightness(var(--glass-pane-brightness, 1.04)) !important;
+    -webkit-backdrop-filter: blur(max(var(--leimu-liquid-blur, 2px), 16px)) saturate(1.4) brightness(var(--glass-pane-brightness, 1.04)) !important;
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25)),
+        var(--glass-shadow-menu, 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25)) !important;
+}
+
+/* Morphing navigation menu */
+html .lm-morph {
+    border-radius: var(--corner-radius-large, 16px);
+    box-shadow:
+        inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.32)),
+        inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12)),
+        inset 0 -1px 0 var(--glass-rim-bottom, rgba(0, 0, 0, 0.25)),
+        var(--glass-shadow-menu, 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25));
+}
+
+html .lm-morph.lm-morph-inpage {
+    background: color-mix(in srgb, var(--glass-tint, #121722) var(--leimu-liquid-menu-alpha), transparent);
+    backdrop-filter: var(--leimu-liquid-menu-tone);
+    -webkit-backdrop-filter: var(--leimu-liquid-menu-tone);
+}
+
+html.leimu-liquid-menu-ready .lm-morph.lm-morph-inpage {
+    backdrop-filter: url(#leimu-liquid-menu) var(--leimu-liquid-menu-tone);
+    -webkit-backdrop-filter: url(#leimu-liquid-menu) var(--leimu-liquid-menu-tone);
+}

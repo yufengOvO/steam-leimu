@@ -15,7 +15,7 @@
         "Dark",
         "Rounded"
     ],
-    "version": "1.1.5",
+    "version": "1.5",
     "Steam-WebKit": "css/webkit.css",
     "Patches": [
         {
@@ -23,8 +23,8 @@
             "TargetJs": "js/localizer.js"
         },
         {
-            "MatchRegexString": "^Steam$",
-            "TargetJs": "js/localizer.js"
+            "MatchRegexString": ".*",
+            "TargetJs": "js/menu-anim.js"
         },
         {
             "MatchRegexString": "^Steam$",
@@ -37,6 +37,14 @@
             "TargetJs": "js/friends.custom.js"
         },
         {
+            "MatchRegexString": ".friendsui-container",
+            "TargetJs": "js/friends-ui.js"
+        },
+        {
+            "MatchRegexString": ".friendsui-container",
+            "TargetJs": "js/chat-anim.js"
+        },
+        {
             "MatchRegexString": "^Steam Overlay.*",
             "TargetCss": "css/overlay.custom.css"
         },
@@ -47,6 +55,18 @@
         {
             "MatchRegexString": ".*",
             "TargetCss": "css/menu.custom.css"
+        },
+        {
+            "MatchRegexString": ".*",
+            "TargetCss": "css/morph-nav.css"
+        },
+        {
+            "MatchRegexString": "^Steam$",
+            "TargetJs": "js/liquid-glass.js"
+        },
+        {
+            "MatchRegexString": "^Steam$",
+            "TargetJs": "js/morph-nav.js"
         }
     ],
     "Conditions": {
@@ -100,6 +120,120 @@
                             ".*"
                         ],
                         "src": "css/radius-large.css"
+                    }
+                }
+            }
+        },
+        "Glass Material": {
+            "description": "Liquid Glass refracts edges with specular rim; Acrylic is frosted blur; Off keeps classic transparent style",
+            "default": "Liquid Glass",
+            "tab": "Glass",
+            "values": {
+                "Liquid Glass": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "css/glass-liquid.css"
+                    }
+                },
+                "Acrylic": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "css/glass-acrylic.css"
+                    }
+                },
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "css/glass-off.css"
+                    }
+                }
+            }
+        },
+        "Liquid Opacity": {
+            "description": "Tint opacity of the liquid glass panels",
+            "default": 20,
+            "tab": "Glass",
+            "slider": {
+                "cssVariable": "--leimu-liquid-alpha",
+                "min": 0,
+                "max": 60,
+                "step": 2,
+                "unit": "%"
+            }
+        },
+        "Refraction": {
+            "description": "Edge refraction strength of the liquid glass",
+            "default": 30,
+            "tab": "Glass",
+            "slider": {
+                "cssVariable": "--leimu-refraction",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%"
+            }
+        },
+        "Liquid Blur": {
+            "description": "Frosted blur strength inside liquid glass",
+            "default": 2,
+            "tab": "Glass",
+            "slider": {
+                "cssVariable": "--leimu-liquid-blur",
+                "min": 0,
+                "max": 24,
+                "step": 1,
+                "unit": "px"
+            }
+        },
+        "Acrylic Blur": {
+            "description": "Blur strength of acrylic panels",
+            "default": 22,
+            "tab": "Glass",
+            "slider": {
+                "cssVariable": "--leimu-acrylic-blur",
+                "min": 0,
+                "max": 48,
+                "step": 1,
+                "unit": "px"
+            }
+        },
+        "Acrylic Opacity": {
+            "description": "Tint opacity of acrylic panels",
+            "default": 38,
+            "tab": "Glass",
+            "slider": {
+                "cssVariable": "--leimu-acrylic-alpha",
+                "min": 10,
+                "max": 80,
+                "step": 2,
+                "unit": "%"
+            }
+        },
+        "Nav Menu": {
+            "description": "Morph: nav menus share one in-page glass panel; Native: Steam default popups",
+            "default": "Morph",
+            "tab": "Glass",
+            "values": {
+                "Morph": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "css/nav-morph.css"
+                    }
+                },
+                "Native": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "css/nav-native.css"
                     }
                 }
             }

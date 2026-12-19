@@ -1,0 +1,192 @@
+/* ========================================
+   Morphing Nav Menu (js/morph-nav.js)
+   Injected across all Steam windows (.*) so both the main window
+   (.lm-morph-inpage) and the Store Supernav host popup (html.lm-morph-host)
+   share consistent glass styling and Dark/Light theme tokens.
+   ======================================== */
+
+:root {
+    --lm-menu-unroll: 250ms;
+    --lm-item-dur: 200ms;
+    --lm-item-start: 60ms;
+    --lm-item-step: 23ms;
+    --lm-item-spread: 240ms;
+}
+
+/* Host popup window (used over embedded WebViews such as Store / Community) */
+html.lm-morph-host,
+html.lm-morph-host body {
+    background: transparent !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+html.lm-morph-host .contextMenu {
+    display: none !important;
+}
+
+/* Shared morphing panel surface (geometry is animated by js/morph-nav.js) */
+.lm-morph {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: var(--lm-mw);
+    height: var(--lm-mh);
+    transform: translate(var(--lm-mx), var(--lm-my));
+    border-radius: var(--corner-radius-large, 16px);
+    background: var(--leimu-morph-bg-host, rgba(18, 21, 28, 0.94));
+    box-shadow:
+        var(--leimu-morph-shadow, 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.25)),
+        inset 0 0 0 1px var(--leimu-morph-border, rgba(255, 255, 255, 0.14)),
+        var(--leimu-morph-sheen, inset 0 1px 0 rgba(255, 255, 255, 0.08));
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+
+/* In-page surface over Steam-rendered views (real backdrop blur; liquid glass overrides when active) */
+.lm-morph.lm-morph-inpage {
+    z-index: 1000;
+    background: var(--leimu-morph-bg-inpage, rgba(var(--main), 0.6));
+    backdrop-filter: blur(16px) saturate(1.45);
+    -webkit-backdrop-filter: blur(16px) saturate(1.45);
+    box-shadow:
+        var(--leimu-morph-shadow, 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.25)),
+        inset 0 0 0 1px var(--leimu-morph-border, rgba(255, 255, 255, 0.14)),
+        var(--leimu-morph-sheen, inset 0 1px 0 rgba(255, 255, 255, 0.08));
+}
+
+.lm-morph.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 160ms ease, visibility 0s linear 0s;
+    animation: lm-menu-unroll var(--lm-menu-unroll, 250ms) cubic-bezier(0.25, 0.7, 0.25, 1) backwards;
+}
+
+/* Pages inside the panel cross-fade and slide along the direction of travel */
+.lm-morph-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    min-width: 150px;
+    padding: 4px;
+    box-sizing: border-box;
+    transition: opacity 200ms ease, transform 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.lm-morph-page.enter {
+    opacity: 0;
+    transform: translateX(calc(var(--lm-dir) * 28px));
+    transition: none;
+}
+
+.lm-morph-page.leave {
+    opacity: 0;
+    transform: translateX(calc(var(--lm-dir) * -28px));
+    pointer-events: none;
+}
+
+/* Menu items (concentric rounded corners inside .lm-morph) */
+.lm-morph-item {
+    padding: 7px 18px;
+    border: none;
+    border-radius: var(--corner-radius-medium, 12px);
+    background: transparent;
+    color: var(--leimu-morph-text, var(--text-contrast, #ffffff));
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.lm-morph-item:hover,
+.lm-morph-item:focus-visible {
+    background: var(--leimu-morph-item-hover, rgba(170, 199, 255, 0.22));
+    color: var(--leimu-morph-item-hover-text, #ffffff);
+    outline: none;
+}
+
+.lm-morph-item.lm-checked::after {
+    content: "✓";
+    float: right;
+    margin-left: 18px;
+    opacity: 0.85;
+}
+
+/* Inset horizontal separator */
+.lm-morph-sep {
+    height: 1px;
+    margin: 4px 12px;
+    background: var(--leimu-morph-sep, rgba(150, 150, 150, 0.3));
+}
+
+/* Active state for click-opened triggers (title bar root menus & account menu) */
+.lm-menu-active {
+    background: var(--leimu-morph-trigger-active, rgba(255, 255, 255, 0.10)) !important;
+}
+
+/* While a click menu is open, lift window drag regions so clicks on blank
+   title bar space reach the document and close the menu */
+html.lm-click-menu .oLRWSnXHl10-,
+html.lm-click-menu .ssydBOE1yxE-,
+html.lm-click-menu .AvYYV-KXj-0-,
+html.lm-click-menu ._--1xTZwIX4E-,
+html.lm-click-menu .sefPSwJDinI-,
+html.lm-click-menu .title-area {
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
+}
+
+/* Smooth unroll & cascade item entrance on first open */
+@keyframes lm-menu-unroll {
+    from {
+        clip-path: inset(-60px -60px 100% -60px);
+    }
+    to {
+        clip-path: inset(-60px);
+    }
+}
+
+@keyframes lm-item-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.lm-morph.open .lm-first .lm-morph-item {
+    animation: lm-item-in var(--lm-item-dur, 200ms) cubic-bezier(0.25, 0.7, 0.25, 1)
+        calc(
+            var(--lm-item-start, 60ms) +
+            var(--lm-i, 0) *
+            min(var(--lm-item-step, 23ms), var(--lm-item-spread, 240ms) / max(var(--lm-n, 1) - 1, 1))
+        )
+        backwards;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .lm-morph,
+    .lm-morph-page,
+    .lm-morph-item {
+        transition: none !important;
+    }
+
+    .lm-morph.open,
+    .lm-morph.open .lm-first .lm-morph-item {
+        animation: none !important;
+    }
+}

@@ -202,7 +202,19 @@
 
 /* Game List - Not Installed Text */
 ._2-O4ZG0KrnSrzISHBKctFQ._5YTBr7WwIfzVU_3nUtAph ._1vO6BoiVslZgs1kqDGdUs8 > span {
-	color: #d0d0d0 !important;
+	color: #e6ecf2 !important;
+}
+
+/* Game List & Category Text Shadow */
+._2-O4ZG0KrnSrzISHBKctFQ ._1vO6BoiVslZgs1kqDGdUs8,
+._2-O4ZG0KrnSrzISHBKctFQ ._1vO6BoiVslZgs1kqDGdUs8 > span,
+._2sYIghGVXJr6tsQVvcryy8 {
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55)) !important;
+}
+
+._2sYIghGVXJr6tsQVvcryy8,
+._2sYIghGVXJr6tsQVvcryy8 .ESzo3D8iDho- {
+	color: var(--text-contrast-muted, rgba(255, 255, 255, 0.9)) !important;
 }
 
 /* Search Bar */
@@ -227,6 +239,59 @@
 	background: rgba(var(--main), 0.5) !important;
 }
 
+/* Sidebar Filter Dropdown & Toggle Buttons (Sort by Recent / Ready to Play) */
+._74kpZ34FrZw- .RcfQhG7l5pc- {
+	border-radius: var(--corner-radius-small, 8px) !important;
+	color: var(--text-contrast-muted, rgba(255, 255, 255, 0.9)) !important;
+}
+
+._74kpZ34FrZw- .TBGS58hoGt8- {
+	margin: 0 0 0 6px !important;
+	align-items: center;
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- {
+	gap: 4px;
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s- {
+	width: 30px !important;
+	height: 32px !important;
+	margin: 0 !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: rgba(var(--main), 0.5) !important;
+	--library-filter-checkbox-icon-color: var(--text-contrast-muted, rgba(255, 255, 255, 0.9));
+	transition: var(--animation-basic-fast);
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s- svg {
+	width: 18px !important;
+	height: 18px !important;
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s- .SVGIcon_SortBy {
+	transform: translate(3.2px, 0) scale(1.25) !important;
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s- .SVGIcon_ReadyToPlay {
+	transform: translate(0, 0.35px) scale(1.25) !important;
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s-:hover {
+	background: rgba(var(--main), 0.7) !important;
+	--library-filter-checkbox-icon-color: var(--text-contrast, #ffffff);
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s-.RQcpt2-HN6o- {
+	background: rgba(var(--main), 0.65) !important;
+	--library-filter-checkbox-icon-color: #09b9ff;
+}
+
+._74kpZ34FrZw- .-yCjeuJalIE- ._7U251swWt7s-.RQcpt2-HN6o-:hover {
+	background: rgba(var(--main), 0.8) !important;
+	--library-filter-checkbox-icon-color: #66d4ff;
+}
+
 /* Download Section */
 .RGNMWtyj73_-WdhflrmuY {
 	background: transparent !important;
@@ -243,7 +308,7 @@
 }
 
 /* Content Inner */
-._2gSXCB6PbOlMxslr8hm6dm {
+._2gSXCB6PbOlMxslr8hm6dm, ._4jbG0oe2QO4- {
 	background: transparent !important;
 }
 
@@ -252,19 +317,134 @@
 	background: transparent !important;
 }
 
+/* What's New News Cards (Keep Rounded Corners on Hover) */
+.mWdALOLaxxc-,
+.mWdALOLaxxc- .xfHcU-u2wr8-,
+.mWdALOLaxxc- ._3tZX7A6YJ4s- {
+	border-radius: var(--corner-radius-small, 8px) !important;
+	overflow: hidden !important;
+}
+
+/* Game Capsule Cards & Collection Tiles */
+._8yMpZzQWXLQ-,
+.wtOWS2NgsTY- {
+	border-radius: var(--corner-radius-medium, 12px) !important;
+	overflow: hidden !important;
+}
+
+._8yMpZzQWXLQ- {
+	border-top: none !important;
+	border-bottom: none !important;
+}
+
 /* Add Shelf Button */
 ._3Sb2o_mQ30IDRh0C72QUUu {
 	background: transparent !important;
 }
 
 /* Beta Content */
-._3lDczhulqraStjCitLYJ1K, ._2sNr7PFYcJZWNkEMCDVVPR {
+._3lDczhulqraStjCitLYJ1K, ._2sNr7PFYcJZWNkEMCDVVPR, .shMQ9aPAAXY-, .xJCu416q0eo-.shMQ9aPAAXY-, .v-FPNUwrkrc- {
 	background: transparent !important;
+}
+
+/* Sticky Collection Section Header (Remove Opaque Gradient Bar) */
+._8-d8yGXegFc-::after {
+	background: none !important;
+	box-shadow: none !important;
+}
+
+/* Remove Steam's Solid Gray Bridge Between Filter Button & Flyout */
+.jMO7czlJARs- .CZ3RkTDychM- .ANKP1tSFLB0-::before,
+.ANKP1tSFLB0-::before {
+	display: none !important;
 }
 
 /* Game Content Middle */
 .Jbe--NUNw7sxbxGsMSjVa {
 	background: transparent !important;
+}
+
+/* ========================================
+   Collection & Shelf Header Readability
+   ======================================== */
+
+/* Collection Title, Count, Overview & Shelf Headers */
+._-5DvQLwqgoA-,
+.f34mXrSmKHY-,
+.tnPNdVoAYFw- {
+	color: var(--text-contrast, #ffffff) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.twqiWHenKiY-,
+.k1lnPXZhBOg-,
+.mddqIlScOcI-,
+.C0WA3QeWkDw- {
+	color: var(--text-contrast-muted, rgba(255, 255, 255, 0.9)) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.S1sm-CydlyA- .iox-msckCuw- svg {
+	color: var(--text-contrast-muted, rgba(255, 255, 255, 0.9)) !important;
+	filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+}
+
+/* Collection Sort Dropdown */
+.O5lPglDeCIk- .DialogDropDown {
+	background: rgba(var(--main), 0.55) !important;
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	border-radius: var(--corner-radius-small) !important;
+	overflow: hidden;
+	transition: var(--animation-basic-fast);
+}
+
+.O5lPglDeCIk- .DialogDropDown:hover {
+	background: rgba(var(--main), 0.7) !important;
+}
+
+.O5lPglDeCIk- .DialogDropDown .DialogDropDown_CurrentDisplay,
+.O5lPglDeCIk- .DialogDropDown .DialogDropDown_Arrow {
+	background: transparent !important;
+	color: var(--text-contrast, #ffffff) !important;
+}
+
+/* ========================================
+   Game Details & Activity Feed Readability
+   ======================================== */
+
+/* Section Titles & Highlighted Activity Text */
+.JGvla4ojsWc-,
+.xGloYo-GDeo- {
+	color: var(--text-contrast, #ffffff) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+/* Friend Names (Preserve Online/In-Game Status Colors) */
+.HPTSN1L5dx0- .DiM-YEuAiRQ- {
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+/* Activity Feed & Game Details Secondary Labels */
+.mbkXtfckgi4-,
+.mbkXtfckgi4- > span,
+.xtBr-L5Owus-,
+.mq1PO1PVTQs-,
+.mq1PO1PVTQs- > span,
+.HPTSN1L5dx0-.offline .DiM-YEuAiRQ-,
+.OisI57H4hS8-,
+.ZlOxBy-1uxM-,
+.ZoCZEWLduxk-,
+._9qK8flCJvd4-,
+.uTs6uvkNsJc-,
+._2a1N51LfkC0-,
+.Xhjwo1mbHNs-,
+.XBJQJ9hzHpI-,
+.UUwtu-7VI8U-,
+.mMpcOlH36Rc-,
+.X7iFWcf0VTY- {
+	color: var(--text-contrast-muted, rgba(255, 255, 255, 0.9)) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
 }
 
 /* ========================================

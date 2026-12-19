@@ -1,86 +1,1863 @@
 /* ========================================
-   Friends & Chat
+   Steam Leimu — Friends List & Chat Windows
+   Adaptive Dark/Light × Liquid/Acrylic/Off Glass System
    ======================================== */
 
-/* Background Image - Friends List */
+/* ---- Backdrop, Typography & HoverPopup Isolation ---- */
+
+html.friendsui-container,
 html.friendsui-container body {
+	background-color: transparent !important;
+	color: var(--fl-text, var(--text-contrast, #f1f5f9));
+	font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+html.friendsui-container:not(.HoverPopup) body {
 	background-image: url("../images/friends.jpg");
 	background-position: center center;
 	background-size: cover;
+	isolation: isolate;
 }
 
-/* ========================================
-   Title Bar
-   ======================================== */
+/* Prevent friends.jpg from leaking into transparent player hover cards */
+html.friendsui-container.HoverPopup,
+html.friendsui-container.HoverPopup body {
+	background: transparent !important;
+	background-image: none !important;
+}
 
-/* Remove Focus Glow */
-.title-area-highlight,
+.singleWindowFocusBar,
 .statusHeaderGlow,
-.singleWindowFocusBar {
-	display: none;
+.title-area-highlight,
+.FriendListInsetShadowTop,
+.FriendListInsetShadowBottom {
+	display: none !important;
 }
 
-/* Title Bar Controls */
-.friendsui-container .title-area .title-bar-actions, .DesktopUI .title-area .title-bar-actions {
+.friendsListContainer,
+.FriendsListContent,
+.multiChatDialog {
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+}
+
+/* ---- Floating Glass Panes (.friendlist & .chatDialogs) ---- */
+
+.friendlist,
+.chatDialogs {
+	position: relative;
+	isolation: isolate;
+	box-sizing: border-box;
+	height: calc(100% - 2 * var(--leimu-float-gap, 8px)) !important;
+	margin: var(--leimu-float-gap, 8px);
+	border-radius: var(--leimu-pane-radius, var(--corner-radius-large, 16px));
+	overflow: hidden;
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+.friendlist::before,
+.chatDialogs::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background-color: var(--fl-pane-bg, rgba(var(--main, 0, 0, 0), 0.38));
+	background-image: var(--fl-pane-noise, none);
+	backdrop-filter: var(--fl-pane-filter, blur(18px) saturate(1.4));
+	-webkit-backdrop-filter: var(--fl-pane-filter, blur(18px) saturate(1.4));
+	box-shadow: var(
+		--fl-pane-rim,
+		inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.22)),
+		inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12))
+	);
+	pointer-events: none;
+}
+
+/* Fit standalone windows inside floating margins without overriding inline drag-resize width */
+.friendlist {
+	width: calc(100% - 2 * var(--leimu-float-gap, 8px));
+}
+
+html.ChatPopup .chatDialogs {
+	width: calc(100% - 2 * var(--leimu-float-gap, 8px));
+	border-left: none !important;
+}
+
+/* Single-window docked mode: tighten inner gap between panes */
+.multiChatDialog .friendlist {
+	margin-right: 3px;
+	width: calc(100% - var(--leimu-float-gap, 8px) - 3px);
+}
+
+.multiChatDialog > .friendlist {
+	width: auto;
+}
+
+.multiChatDialog .chatDialogs {
+	margin-left: 3px;
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+}
+
+.singleWindowDivider {
+	width: 1px !important;
+	background: transparent !important;
+}
+
+/* ---- Window Control Buttons ---- */
+
+.friendsui-container .title-area .title-bar-actions,
+.DesktopUI .title-area .title-bar-actions {
 	margin-top: 4px;
 	margin-right: 6px;
-	gap: 7px;
+	gap: 6px;
+	-webkit-app-region: no-drag !important;
 }
 
-.DesktopUI .title-area-icon, .friendsui-container .title-area-icon {
-	border-radius: var(--corner-radius-full);
-	width: 26px;
-	height: 26px;
+.friendsui-container .title-area-icon,
+.DesktopUI .title-area-icon,
+.friendListHeaderContainer .window-controls .windowControlButton {
+	width: 26px !important;
+	height: 26px !important;
+	border-radius: 50% !important;
+	-webkit-app-region: no-drag !important;
+	color: var(--fl-text-muted, rgba(241, 245, 249, 0.82)) !important;
+	transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-/* ========================================
-   Friends List Header & Footer
-   ======================================== */
+.friendsui-container .title-area-icon svg :is(path, line, polyline, rect),
+.DesktopUI .title-area-icon svg :is(path, line, polyline, rect),
+.friendListHeaderContainer .window-controls .windowControlButton svg :is(path, line, polyline, rect) {
+	stroke: currentColor !important;
+}
+
+.friendsui-container .title-area-icon:hover,
+.DesktopUI .title-area-icon:hover,
+.friendListHeaderContainer .window-controls .windowControlButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.friendsui-container .title-area-icon.closeButton:hover,
+.DesktopUI .title-area-icon.closeButton:hover,
+.friendListHeaderContainer .window-controls .closeButton:hover {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 82%, transparent) !important;
+	color: #ffffff !important;
+}
+
+.friendListHeaderContainer .window-controls {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 4px 6px 0 0;
+	-webkit-app-region: no-drag !important;
+}
+
+/* ---- Friends List Header & Current User Profile ---- */
 
 .friendListHeaderContainer {
-	background-color: rgba(var(--main), 0.3) !important;
-	box-shadow: unset;
+	min-height: 0 !important;
+	background: var(--fl-header-bg, rgba(var(--main, 0, 0, 0), 0.24)) !important;
+	background-image: none !important;
+	border-bottom: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	box-shadow: none !important;
 }
 
-.friendListFooter {
-	background-color: rgba(var(--main), 0.3) !important;
-	box-shadow: unset;
+.friendListHeaderContainer .chatTitleBar {
+	height: 61px !important;
 }
 
-/* Current User */
-.currentUserContainer {
-	border: unset;
+.friendListHeaderContainer .currentUserContainer {
+	position: relative;
+	width: 100% !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 10px 104px 9px 14px !important;
+	background: transparent !important;
+	border: none !important;
+	box-sizing: border-box;
+	overflow: visible !important;
+	-webkit-app-region: drag !important;
 }
 
-/* ========================================
-   Friends Tabs
-   ======================================== */
-
-.activeTab, .friendsListSectionTitle {
-	background-color: rgba(var(--main), 0.7) !important;
+.currentUserContainer .AvatarAndUser {
+	position: relative;
+	z-index: 1;
+	height: auto !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+	gap: 12px;
+	-webkit-app-region: drag !important;
 }
 
-/* Friends Title */
-.socialListTab.friendTab {
-	box-shadow: unset;
-	border-top-left-radius: var(--corner-radius-medium);
-	border-top-right-radius: var(--corner-radius-medium);
+.currentUserContainer .currentUserAvatar,
+.currentUserContainer .currentUserAvatar * {
+	-webkit-app-region: no-drag !important;
 }
 
-/* Search Container */
-.socialTabSearchContainer {
-	margin-top: 4px;
+.currentUserContainer .currentUserAvatar {
+	position: relative;
+	width: 42px !important;
+	height: 42px !important;
+	margin: 0 !important;
+	border: none !important;
+	box-shadow: none !important;
+	flex: none;
 }
 
-/* ========================================
-   Friends List & Chat List
-   ======================================== */
-
-.friendlistListContainer, .chatRoomListContainer {
-	background: rgba(var(--main), 0.5) !important;
+.currentUserContainer .currentUserAvatar .avatarHolder {
+	position: relative !important;
+	width: 42px !important;
+	height: 42px !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 50% !important;
+	box-shadow: none !important;
+	transform: none !important;
+	overflow: visible !important;
 }
 
-/* Chat Room Group Avatar */
+.currentUserContainer .currentUserAvatar img.avatar {
+	width: 42px !important;
+	height: 42px !important;
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+	border-radius: 50% !important;
+	box-sizing: border-box !important;
+	display: block;
+	transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.currentUserContainer .currentUserAvatar:hover img.avatar {
+	transform: scale(1.04);
+}
+
+.currentUserContainer .labelHolder {
+	padding: 0 !important;
+	margin: 0 !important;
+	flex: 1 1 auto !important;
+	min-width: 0;
+	overflow: hidden;
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: center !important;
+	gap: 3px;
+	-webkit-app-region: drag !important;
+}
+
+.currentUserContainer .statusAndName {
+	display: flex !important;
+	align-items: center !important;
+	gap: 5px;
+	height: auto !important;
+	min-height: 20px;
+	-webkit-app-region: drag !important;
+}
+
+.currentUserContainer .playerName {
+	font-size: 15.5px !important;
+	font-weight: 600 !important;
+	letter-spacing: -0.015em;
+	line-height: 1.2 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+	-webkit-app-region: no-drag !important;
+}
+
+.currentUserContainer .ContextMenuButton {
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	border-radius: var(--corner-radius-extra-small, 4px) !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	opacity: 0.75;
+	-webkit-app-region: no-drag !important;
+	transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.currentUserContainer .ContextMenuButton svg {
+	width: 10px !important;
+	height: 10px !important;
+}
+
+.currentUserContainer .ContextMenuButton:hover {
+	opacity: 1;
+	color: var(--fl-text, #f1f5f9) !important;
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1)) !important;
+	transform: translateY(1px);
+}
+
+.currentUserContainer .richPresenceContainer {
+	margin: 0 !important;
+	height: auto !important;
+	display: flex !important;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 2px;
+	width: 100% !important;
+	min-width: 0;
+}
+
+/* Status pill under current user's name */
+.currentUserContainer .richPresenceLabel,
+.currentUserContainer .gameName {
+	display: block !important;
+	box-sizing: border-box;
+	width: fit-content !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	height: 18px;
+	padding: 0 7px;
+	border-radius: var(--corner-radius-extra-small, 5px);
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 16%, var(--fl-subtle, rgba(255, 255, 255, 0.05)));
+	color: var(--fl-online, #6dcff6) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+	line-height: 18px !important;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.currentUserContainer.ingame .richPresenceLabel,
+.currentUserContainer.ingame .gameName {
+	background: var(--fl-ingame-bg, rgba(74, 222, 128, 0.14));
+	color: var(--fl-ingame, #86efac) !important;
+}
+
+.currentUserContainer.awayOrSnooze:not(.ingame) .richPresenceLabel,
+.currentUserContainer.ingame.awayOrSnooze .richPresenceLabel,
+.currentUserContainer.ingame.awayOrSnooze .gameName {
+	background: var(--fl-away-bg, rgba(251, 191, 36, 0.12));
+	color: var(--fl-away, #fde047) !important;
+}
+
+.currentUserContainer.offline .richPresenceLabel {
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.06));
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.currentUserContainer .richPresenceContainer > :not(:first-child) {
+	height: auto !important;
+	padding: 0 2px !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	line-height: 1.3 !important;
+	font-weight: 400 !important;
+	color: var(--fl-text-muted, rgba(241, 245, 249, 0.82)) !important;
+	opacity: 0.85;
+}
+
+.friendListHeaderContainer .friendListButtons {
+	top: 34px !important;
+	right: 8px !important;
+	z-index: 7;
+}
+
+/* ---- Favorites Strip (Hidden When Empty) ---- */
+
+.quickAccessFriends {
+	width: 100% !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 6px 10px !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.03)) !important;
+	border-top: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	box-sizing: border-box;
+	transition: padding 0.18s ease, background-color 0.18s ease;
+}
+
+.quickAccessFriends:not(:has(.favoriteElement)):not(.dragOver) {
+	display: none !important;
+	padding: 0 !important;
+	border-top: none !important;
+	background: transparent !important;
+}
+
+.quickAccessFriends .favoriteElement {
+	border-radius: var(--corner-radius-small, 8px);
+	transition: background-color 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quickAccessFriends .favoriteElement:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+	transform: translateY(-2px);
+}
+
+/* ---- Search & Action Bar ---- */
+
+.socialTabSearchContainer,
+.socialTabContainer {
+	width: 100% !important;
+	margin: 0 !important;
+}
+
+.socialListTab,
+.friendTab.activeTab {
+	width: 100% !important;
+	min-height: 40px !important;
+	height: 40px !important;
+	margin: 0 !important;
+	padding: 0 10px 4px !important;
+	display: flex !important;
+	align-items: center !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	box-sizing: border-box;
+}
+
+.socialListTab .tabLabel {
+	display: none !important;
+}
+
+.friendsTabButtonsContainer {
+	width: 100% !important;
+	height: 100% !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.friendsTabButtonsContainer .TabSearchButton {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+	height: 28px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+	position: relative;
+}
+
+.friendsTabButtonsContainer .tabSearchTransitionGroup {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 28px;
+	display: flex;
+	align-items: center;
+}
+
+.socialListTab:not(.TabSearchActive) .tabSearchTransitionGroup {
+	display: none !important;
+}
+
+.socialListTab:not(.TabSearchActive) .searchIconButton {
+	width: 100% !important;
+	height: 28px !important;
+	padding: 0 10px !important;
+	margin: 0 !important;
+	display: flex !important;
+	align-items: center;
+	gap: 7px;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.055)) !important;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	cursor: text;
+	box-sizing: border-box;
+	transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+.socialListTab:not(.TabSearchActive) .searchIconButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+	border-color: color-mix(in srgb, var(--fl-text, #f1f5f9) 20%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12))) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.socialListTab:not(.TabSearchActive) .searchIconButton svg {
+	width: 13px !important;
+	height: 13px !important;
+	flex: none !important;
+	opacity: 0.75;
+}
+
+.socialListTab:not(.TabSearchActive) .searchIconButton::after {
+	content: attr(data-lm-placeholder);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.socialListTab.TabSearchActive .searchIconButton {
+	display: none !important;
+}
+
+.socialListTab.TabSearchActive .socialSearchContainer,
+.socialListTab.TabSearchActive .socialInputContainer,
+.socialListTab.TabSearchActive .inputContainer {
+	width: 100% !important;
+	height: 28px !important;
+	display: flex !important;
+	align-items: center;
+	position: relative !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: transparent !important;
+}
+
+.socialListTab.TabSearchActive .inputContainer::before {
+	content: "";
+	position: absolute;
+	left: 10px;
+	top: 50%;
+	width: 13px;
+	height: 13px;
+	transform: translateY(-50%);
+	pointer-events: none;
+	z-index: 2;
+	background-color: var(--fl-accent, var(--md-sys-color-primary, #aac7ff));
+	opacity: 0.9;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.friendListHeaderContainer input,
+.socialTabSearchContainer input.friendSearchInput {
+	width: 100% !important;
+	height: 28px !important;
+	padding: 0 28px 0 30px !important;
+	background: var(--fl-hover, rgba(255, 255, 255, 0.085)) !important;
+	border: 1px solid color-mix(in srgb, var(--fl-accent, #aac7ff) 68%, transparent) !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	font-size: 12px !important;
+	font-style: normal !important;
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--fl-accent, #aac7ff) 16%, transparent) !important;
+	box-sizing: border-box !important;
+	outline: none !important;
+	transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.socialTabSearchContainer input.friendSearchInput::placeholder {
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.6)) !important;
+	font-style: normal !important;
+	opacity: 1 !important;
+}
+
+.socialTabSearchContainer .friendSearchClear {
+	position: absolute !important;
+	right: 6px !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	width: 18px !important;
+	height: 18px !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--corner-radius-extra-small, 4px);
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	opacity: 0.75;
+	cursor: pointer;
+	transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.socialTabSearchContainer .friendSearchClear:hover {
+	opacity: 1;
+	color: var(--fl-text, #f1f5f9);
+	background: var(--fl-hover, rgba(255, 255, 255, 0.12));
+}
+
+.socialTabSearchContainer .friendSearchClear svg {
+	width: 10px !important;
+	height: 10px !important;
+}
+
+.friendsTabButtonsContainer > a {
+	display: flex !important;
+	align-items: center !important;
+	text-decoration: none !important;
+}
+
+.friendsTabButtonsContainer .friendRequestButton,
+.friendsTabButtonsContainer .addFriendButton {
+	width: 28px !important;
+	height: 28px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.05)) !important;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	box-sizing: border-box;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.friendsTabButtonsContainer .friendRequestButton svg,
+.friendsTabButtonsContainer .addFriendButton svg {
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0 !important;
+}
+
+.friendsTabButtonsContainer .friendRequestButton:hover,
+.friendsTabButtonsContainer .addFriendButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1)) !important;
+	border-color: color-mix(in srgb, var(--fl-text, #f1f5f9) 20%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12))) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.friendsTabButtonsContainer .friendRequestButton:active,
+.friendsTabButtonsContainer .addFriendButton:active {
+	transform: scale(0.92);
+}
+
+.friendsTabButtonsContainer .friendRequestButton .redCircle,
+.friendsTabButtonsContainer .friendRequestButton .requestsNumber {
+	transform: none !important;
+}
+
+.friendsTabButtonsContainer .friendRequestButton .requestsNumber {
+	top: calc(50% + 18px * (170.882 / 256 - 0.5)) !important;
+	left: calc(50% + 18px * (178.51 / 256 - 0.5)) !important;
+	inset-inline-end: auto !important;
+	translate: -50% -50%;
+	min-width: 9.5px;
+	height: 9.5px;
+	padding: 0 2px !important;
+	box-sizing: border-box;
+	border-radius: 5px !important;
+	font-size: 8px !important;
+	font-weight: 700;
+	line-height: 9.5px !important;
+	letter-spacing: 0 !important;
+}
+
+/* Legacy filter bar hidden if present before reload */
+.lm-fl-filters {
+	display: none !important;
+}
+
+/* ---- Friends List Container & Group Headers ---- */
+
+.friendlistListContainer {
+	width: 100% !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 4px 0 6px !important;
+	border-radius: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-sizing: border-box;
+}
+
+.friendGroup,
+.friendGroup.onlineFriends,
+.friendGroup.offlineFriends,
+.friendGroup.taggedGroup,
+.friendGroup.gameGroup {
+	background: transparent !important;
+	background-image: none !important;
+	border-top: none !important;
+	border-bottom: none !important;
+	margin: 2px 0 4px !important;
+	padding: 0 !important;
+}
+
+/* Smooth group expand/collapse without Steam's negative-margin jump */
+.friendlistListContainer .friendGroup .friend-anim-appear,
+.friendlistListContainer .friendGroup .friend-anim-enter,
+.friendlistListContainer .friendGroup .friend-anim-appear-active,
+.friendlistListContainer .friendGroup .friend-anim-enter-active {
+	margin-bottom: 0 !important;
+	transition: opacity 0.14s ease-out !important;
+}
+
+.friendlistListContainer .friendGroup .friendCategoryContainer:is(.friend-anim-appear, .friend-anim-enter) {
+	opacity: 1 !important;
+	transition: none !important;
+}
+
+.friendlistListContainer .friendGroup .friendCategoryContainer:is(.friend-anim-appear, .friend-anim-enter) > .friend {
+	animation: lm-friend-in 0.14s ease-out;
+}
+
+@keyframes lm-friend-in {
+	from {
+		opacity: 0;
+	}
+}
+
+.friendlistListContainer .friendGroup .friend-anim-exit,
+.friendlistListContainer .friendGroup .friend-anim-exit-active {
+	display: none !important;
+	margin-bottom: 0 !important;
+	transition: none !important;
+}
+
+/* Virtualize off-screen rows for long offline lists */
+.friendlistListContainer .friendGroup.offlineFriends .friendCategoryContainer {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 34px;
+}
+
+.friendGroup .groupHeaderContainer {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between;
+	height: 28px !important;
+	min-height: 28px !important;
+	padding: 0 8px 0 10px !important;
+	margin: 0 !important;
+	gap: 6px;
+	box-sizing: border-box;
+}
+
+.friendGroup .groupName {
+	position: relative;
+	flex: 1 1 auto !important;
+	min-width: 0;
+	display: flex !important;
+	align-items: center !important;
+	gap: 6px;
+	height: 28px !important;
+	min-height: 28px !important;
+	padding: 0 6px 0 4px !important;
+	margin: 0 !important;
+	border-radius: var(--corner-radius-small, 7px) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.03em;
+	line-height: 1 !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+	cursor: pointer;
+	box-sizing: border-box;
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.friendGroup.gameGroup > .groupName {
+	margin: 0 10px !important;
+	padding: 0 6px 0 4px !important;
+	color: var(--fl-ingame, #86efac) !important;
+	overflow: hidden;
+	white-space: nowrap;
+	mask-image: linear-gradient(to left, transparent, #000 20px);
+}
+
+.friendGroup.onlineFriends .groupName {
+	color: var(--fl-online, #6dcff6) !important;
+}
+
+.friendGroup .gameGroupContainer {
+	display: inline-flex !important;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	margin: 0 !important;
+	padding: 0 !important;
+	line-height: 1 !important;
+}
+
+.friendGroup.gameGroup .groupIcon {
+	width: 18px !important;
+	height: 18px !important;
+	margin: 0 !important;
+	border-radius: var(--corner-radius-extra-small, 4px) !important;
+	flex: none !important;
+	object-fit: cover;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.friendGroup .groupName hr {
+	display: none !important;
+}
+
+.friendGroup .groupName::after {
+	content: "";
+	flex: 1 1 auto;
+	height: 1px;
+	margin-left: 6px;
+	background: linear-gradient(90deg, var(--glass-rim-edge, rgba(255, 255, 255, 0.12)), transparent 90%);
+	pointer-events: none;
+}
+
+.friendGroup.gameGroup > .groupName::after {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 32%, transparent), transparent 90%);
+}
+
+.friendGroup.onlineFriends .groupName::after {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--fl-accent, #aac7ff) 32%, transparent), transparent 90%);
+}
+
+.friendGroup .groupName:hover,
+.friendGroup .groupName.gpfocus,
+.gpfocus .friendGroup .groupName {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+/* Always-visible expand chevron */
+.friendGroup .ExpandPlusMinus,
+.friendGroup .groupName .ExpandPlusMinus,
+.friendGroup .groupName:not(.Collapsed) .ExpandPlusMinus {
+	width: 14px !important;
+	height: 14px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	flex: none !important;
+	position: relative;
+	opacity: 1 !important;
+	visibility: visible !important;
+}
+
+.friendGroup .ExpandPlusMinus svg {
+	display: none !important;
+}
+
+.friendGroup .ExpandPlusMinus::before {
+	content: "";
+	width: 5px;
+	height: 5px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	border-radius: 0.5px;
+	opacity: 0.8;
+	transform: translateY(-1.5px) rotate(45deg);
+	transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+
+.friendGroup .groupName.Collapsed .ExpandPlusMinus::before {
+	transform: translateX(-1px) rotate(-45deg);
+}
+
+.friendGroup .groupName:hover .ExpandPlusMinus::before {
+	opacity: 1;
+}
+
+.friendGroup .groupName .groupCount {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	min-width: 18px;
+	height: 16px;
+	padding: 0 5px;
+	margin: 0 !important;
+	border-radius: var(--corner-radius-extra-small, 5px);
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.065));
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	font-size: 10.5px !important;
+	font-weight: 600 !important;
+	font-variant-numeric: tabular-nums;
+	line-height: 1 !important;
+	opacity: 1 !important;
+	box-sizing: border-box;
+	text-shadow: none;
+}
+
+.friendGroup .groupName .groupCount[data-lm-n] {
+	font-size: 0 !important;
+}
+
+.friendGroup .groupName .groupCount[data-lm-n]::before {
+	content: attr(data-lm-n);
+	font-size: 10.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.friendGroup.gameGroup .groupName .groupCount {
+	background: var(--fl-ingame-bg, rgba(74, 222, 128, 0.15));
+	color: var(--fl-ingame, #86efac) !important;
+}
+
+.friendGroup.onlineFriends .groupName .groupCount {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 18%, transparent);
+	color: var(--fl-online, #6dcff6) !important;
+}
+
+.friendGroup .SortByRecent {
+	width: 24px !important;
+	height: 24px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	flex: none !important;
+	border-radius: var(--corner-radius-extra-small, 6px) !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	opacity: 0.85 !important;
+	cursor: pointer;
+	transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
+}
+
+.friendGroup .SortByRecent:hover {
+	opacity: 1 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	background: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+}
+
+.friendGroup .SortByRecent:active {
+	transform: scale(0.9);
+}
+
+.friendGroup .SortByRecent svg {
+	width: 15px !important;
+	height: 15px !important;
+}
+
+.friendGroup .SortByRecent svg circle,
+.friendGroup .SortByRecent svg polyline,
+.friendGroup .SortByRecent svg line {
+	stroke: currentColor !important;
+}
+
+/* ---- Circular Avatars & Bottom-Right Status Dots (Semantic Selectors Only) ---- */
+
+html.friendsui-container .avatarHolder {
+	position: relative !important;
+	border-radius: 50% !important;
+	overflow: visible !important;
+}
+
+html.friendsui-container .avatarHolder img.avatar {
+	border-radius: 50% !important;
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+	display: block;
+}
+
+html.friendsui-container .avatarHolder .avatarFrame {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	right: 0 !important;
+	transform: scale(1.18) !important;
+	pointer-events: none;
+	border-radius: 50%;
+}
+
+html.friendsui-container .avatarHolder .avatarFrameImg {
+	width: 100% !important;
+	height: 100% !important;
+	display: block;
+}
+
+html.friendsui-container .avatarHolder .avatarStatus {
+	display: block !important;
+	position: absolute !important;
+	right: -1px !important;
+	bottom: -1px !important;
+	top: auto !important;
+	left: auto !important;
+	width: 10px !important;
+	height: 10px !important;
+	box-sizing: border-box !important;
+	border-radius: 50% !important;
+	border: 2px solid var(--fl-status-ring, var(--glass-tint, rgb(18, 23, 34))) !important;
+	background: var(--fl-offline, #898989) !important;
+	box-shadow: none !important;
+	pointer-events: none !important;
+	z-index: 3 !important;
+}
+
+html.friendsui-container .online .avatarStatus,
+html.friendsui-container .avatarHolder.online .avatarStatus {
+	background: var(--fl-online, #6dcff6) !important;
+}
+
+html.friendsui-container .ingame .avatarStatus,
+html.friendsui-container .avatarHolder.ingame .avatarStatus {
+	background: var(--fl-ingame-rail, #4ade80) !important;
+}
+
+html.friendsui-container .awayOrSnooze .avatarStatus,
+html.friendsui-container .avatarHolder.awayOrSnooze .avatarStatus {
+	background: var(--fl-away-rail, #eab308) !important;
+}
+
+html.friendsui-container .offline .avatarStatus,
+html.friendsui-container .avatarHolder.offline .avatarStatus {
+	background: var(--fl-offline, #898989) !important;
+}
+
+/* ---- Friend Rows & Left Accent Rail ---- */
+
+.friendlistListContainer .friend,
+.chatRoomListContainer .ChatRoomListGroupItem {
+	position: relative;
+	isolation: isolate;
+	display: flex !important;
+	align-items: center !important;
+	margin: 2px 8px !important;
+	padding: 4px 10px 4px 11px !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	contain: layout style;
+	box-sizing: border-box;
+	transition: background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+
+/* Right-click hit-area layer owned by labelHolder covering row padding & margin */
+.friendlistListContainer .friend .labelHolder::after {
+	content: "";
+	position: absolute;
+	inset: -2px -8px;
+	z-index: -1;
+}
+
+/* Status color rail on the left edge */
+.friendlistListContainer .friend::before,
+.chatRoomListContainer .ChatRoomListGroupItem::before {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: 7px;
+	bottom: 7px;
+	width: 2.5px;
+	border-radius: 999px;
+	background: var(--fl-accent, var(--md-sys-color-primary, #aac7ff));
+	transform: scaleY(0.15);
+	opacity: 0;
+	transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+	pointer-events: none;
+}
+
+.friendlistListContainer .friend.ingame::before {
+	background: var(--fl-ingame-rail, #4ade80);
+}
+
+.friendlistListContainer .friend.awayOrSnooze::before {
+	background: var(--fl-away-rail, #eab308);
+}
+
+.friendlistListContainer .friend.offline::before {
+	background: var(--fl-offline, #898989);
+	top: 6px;
+	bottom: 6px;
+}
+
+.friendlistListContainer .friend:hover,
+.chatRoomListContainer .ChatRoomListGroupItem:hover {
+	opacity: 1 !important;
+	background-color: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+}
+
+.friendlistListContainer .friend:hover::before,
+.friendlistListContainer .friend.gpfocus::before,
+.friendlistListContainer .friend.activeChat::before,
+.chatRoomListContainer .ChatRoomListGroupItem:hover::before {
+	transform: scaleY(1);
+	opacity: 1;
+}
+
+.friendlistListContainer .friend .labelHolder > *,
+.friendlistListContainer .friend .avatarHolder,
+.friendlistListContainer .friend .FriendInGameIcon .gameIcon {
+	transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.friendlistListContainer .friend:hover .labelHolder > * {
+	transform: translate3d(3px, 0, 0);
+}
+
+.friendlistListContainer .friend:hover .avatarHolder {
+	transform: scale(0.95);
+}
+
+.friendlistListContainer .friend:hover .FriendInGameIcon .gameIcon {
+	transform: scale(1.07);
+}
+
+.friendlistListContainer .friend .labelHolder {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+	margin-left: 8px !important;
+}
+
+.friendlistListContainer .friend .FriendMessageCount {
+	position: static !important;
+	flex: none;
+	align-self: center;
+	min-width: 18px;
+	height: 18px !important;
+	margin: 0 0 0 6px !important;
+	padding: 0 6px !important;
+	box-sizing: border-box;
+	border-radius: var(--corner-radius-extra-small, 6px) !important;
+	font-size: 11.5px !important;
+	line-height: 18px !important;
+	text-align: center !important;
+}
+
+.friendlistListContainer .friend .statusAndName {
+	display: flex !important;
+	align-items: center !important;
+	min-width: 0;
+}
+
+.friendlistListContainer .friend .playerName,
+.friendlistListContainer .friend .DiM-YEuAiRQ- {
+	font-size: 13.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.25 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55)) !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.friendlistListContainer .friend .gameName,
+.friendlistListContainer .friend .-rLUGeiOB5k- {
+	font-size: 11.5px !important;
+	line-height: 1.25 !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55)) !important;
+}
+
+.friendlistListContainer .friend .ContextMenuButton {
+	margin: 0 0 0 2px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex: none;
+}
+
+/* ---- In-Game Friend Cards ---- */
+
+.friendlistListContainer .friend.ingame {
+	height: auto !important;
+	min-height: 48px !important;
+	margin: 3px 8px !important;
+	padding: 7px 11px 7px 12px !important;
+	border-radius: var(--corner-radius-small, 9px) !important;
+	background: linear-gradient(
+		100deg,
+		var(--fl-ingame-bg, rgba(74, 222, 128, 0.14)),
+		var(--fl-subtle, rgba(255, 255, 255, 0.04)) 68%
+	) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 20%, var(--glass-rim-edge, rgba(255, 255, 255, 0.1)));
+}
+
+.friendlistListContainer .friend.ingame::before {
+	opacity: 0.72;
+	transform: scaleY(0.64);
+}
+
+.friendlistListContainer .friend.ingame:hover {
+	background: linear-gradient(
+		100deg,
+		color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 20%, transparent),
+		var(--fl-hover, rgba(255, 255, 255, 0.08)) 70%
+	) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 34%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12)));
+}
+
+.friendlistListContainer .friend.ingame:hover::before {
+	opacity: 1;
+	transform: scaleY(1);
+}
+
+.friendlistListContainer .friend.ingame .avatarHolder {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+.friendlistListContainer .friend.ingame .labelHolder {
+	height: auto !important;
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: center !important;
+	gap: 1px;
+	padding: 0 !important;
+}
+
+.friendlistListContainer .friend.ingame .FriendInGameIcon {
+	order: 4;
+	margin: 0 0 0 10px !important;
+	padding: 0 !important;
+	flex: none !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center;
+}
+
+.friendlistListContainer .friend.ingame .FriendInGameIcon .gameIcon {
+	width: 26px !important;
+	height: 26px !important;
+	border-radius: var(--corner-radius-extra-small, 6px) !important;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12));
+}
+
+.friendlistListContainer .friend.ingame .playerName {
+	color: var(--fl-text, #f1f5f9) !important;
+	font-weight: 600 !important;
+}
+
+.friendlistListContainer .friend.ingame .gameName {
+	color: var(--fl-ingame, #86efac) !important;
+	font-weight: 500 !important;
+	line-height: 1.3 !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.friendlistListContainer .friend.ingame .richPresenceContainer {
+	min-width: 0;
+	line-height: 1.3 !important;
+}
+
+.friendlistListContainer .friend.ingame .richPresenceLabel {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.friendlistListContainer .friend.ingame .richPresenceLabel:not(.gameName) {
+	color: color-mix(in srgb, var(--fl-ingame, #86efac) 76%, var(--fl-text-muted, rgba(241, 245, 249, 0.82))) !important;
+	font-weight: 500 !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+/* Lobby grouping connector lines */
+.friendlistListContainer {
+	--lm-group-line: color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 42%, var(--glass-rim-edge, rgba(255, 255, 255, 0.14)));
+}
+
+.friendlistListContainer .friend .SteamPlayerGroupLines {
+	position: absolute;
+	left: 30px;
+	width: 1px;
+	height: auto;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: var(--lm-group-line);
+	pointer-events: none;
+}
+
+.friendlistListContainer .friend.firstInGroup .SteamPlayerGroupLines {
+	top: calc(50% + 19px);
+	bottom: -4px;
+}
+
+.friendlistListContainer .friend.inGroup .SteamPlayerGroupLines {
+	top: -4px;
+	bottom: -4px;
+	background: linear-gradient(var(--lm-group-line) calc(50% - 19px), transparent 0 calc(50% + 19px), var(--lm-group-line) 0);
+}
+
+.friendlistListContainer .friend.lastInGroup .SteamPlayerGroupLines {
+	top: -4px;
+	bottom: calc(50% + 19px);
+}
+
+.friendlistListContainer .friendGroup.gameGroup .SteamPlayerGroupFooter {
+	padding-inline-start: 48px !important;
+}
+
+.friendlistListContainer .SteamPlayerGroupFooter .SteamPlayerGroupLines {
+	border-color: var(--lm-group-line);
+}
+
+/* ---- Online & Away Rows ---- */
+
+.friendlistListContainer .friend.online:not(.ingame) {
+	height: 38px !important;
+	min-height: 38px !important;
+	padding: 3px 10px 3px 11px !important;
+	margin: 2px 8px !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: linear-gradient(
+		100deg,
+		color-mix(in srgb, var(--fl-accent, #aac7ff) 10%, transparent),
+		var(--fl-subtle, rgba(255, 255, 255, 0.04)) 68%
+	) !important;
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.08));
+}
+
+.friendlistListContainer .friend.online:not(.ingame)::before {
+	opacity: 0.36;
+	transform: scaleY(0.45);
+}
+
+.friendlistListContainer .friend.online:not(.ingame):hover {
+	background: linear-gradient(
+		100deg,
+		color-mix(in srgb, var(--fl-accent, #aac7ff) 18%, transparent),
+		var(--fl-hover, rgba(255, 255, 255, 0.08)) 70%
+	) !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame):hover::before {
+	opacity: 1;
+	transform: scaleY(1);
+}
+
+.friendlistListContainer .friend.online.awayOrSnooze:not(.ingame) {
+	background: linear-gradient(
+		100deg,
+		var(--fl-away-bg, rgba(251, 191, 36, 0.12)),
+		var(--fl-subtle, rgba(255, 255, 255, 0.04)) 68%
+	) !important;
+}
+
+.friendlistListContainer .friend.online.awayOrSnooze:not(.ingame):hover {
+	background: linear-gradient(
+		100deg,
+		color-mix(in srgb, var(--fl-away-rail, #eab308) 18%, transparent),
+		var(--fl-hover, rgba(255, 255, 255, 0.08)) 70%
+	) !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame) .avatarHolder {
+	width: 36px !important;
+	height: 36px !important;
+	padding: 0 !important;
+	margin: -3px -2px -3px -3px !important;
+	transform: scale(0.82) !important;
+	transform-origin: center center !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame):hover .avatarHolder {
+	transform: scale(0.88) !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame) .labelHolder {
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 8px !important;
+	height: auto !important;
+	margin-left: 8px !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame) .statusAndName {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+}
+
+.friendlistListContainer .friend.online:not(.ingame) .richPresenceContainer {
+	display: none !important;
+}
+
+.friendlistListContainer .friend.ingame.awayOrSnooze .gameName,
+.friendlistListContainer .friend.ingame .labelHolder.awayOrSnooze .gameName,
+.chatTabSetContainer .ChatTab .friend.ingame.awayOrSnooze .gameName,
+.chatTabSetContainer .ChatTab .friend.ingame .labelHolder.awayOrSnooze .gameName {
+	color: var(--fl-away, #fde047) !important;
+}
+
+/* ---- Offline Rows ---- */
+
+.friendlistListContainer .friend.offline {
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 2px 10px 2px 11px !important;
+	margin: 2px 8px !important;
+	border-radius: var(--corner-radius-small, 7px) !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.035)) !important;
+	opacity: 0.8;
+}
+
+.friendlistListContainer .friend.offline.offline:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.08)) !important;
+}
+
+.friendlistListContainer .friend.offline .avatarHolder {
+	width: 36px !important;
+	height: 36px !important;
+	padding: 0 !important;
+	margin: -6px -4px -6px -5px !important;
+	transform: scale(0.7) !important;
+	transform-origin: center center !important;
+}
+
+.friendlistListContainer .friend.offline:hover .avatarHolder {
+	transform: scale(0.76) !important;
+}
+
+.friendlistListContainer .friend.offline .labelHolder {
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 8px !important;
+	height: auto !important;
+	margin-left: 6px !important;
+}
+
+.friendlistListContainer .friend.offline .statusAndName {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+}
+
+.friendlistListContainer .friend.offline .playerName {
+	font-size: 13px !important;
+	font-weight: 450 !important;
+	color: var(--fl-text-muted, rgba(226, 232, 240, 0.86)) !important;
+}
+
+.friendlistListContainer .friend.offline .richPresenceContainer {
+	display: none !important;
+}
+
+/* Open chat or gamepad focus stays highlighted across all row variants */
+.friendlistListContainer .friend.friend:is(.gpfocus, .activeChat) {
+	opacity: 1 !important;
+	background: var(--fl-selected, rgba(170, 199, 255, 0.18)) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 32%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12)));
+}
+
+/* ---- Friend Requests: Accept, Ignore, Block & Confirm ---- */
+
+.friendlistListContainer .friendInviteButtons {
+	align-self: center;
+	margin-top: 0 !important;
+}
+
+.friendlistListContainer .friendInviteButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	box-sizing: border-box;
+	border: none !important;
+	border-radius: var(--corner-radius-extra-small, 6px);
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.08)) !important;
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+}
+
+.friendlistListContainer .friendInviteButton svg {
+	width: 14px !important;
+	height: 14px !important;
+	margin: 0 !important;
+}
+
+.friendlistListContainer .friendInviteButton .SVGIcon_Check polyline,
+.friendlistListContainer .friendInviteButton .SVGIcon_X_Line line {
+	stroke: currentColor !important;
+}
+
+.friendlistListContainer .friendInviteButton.acceptFriendInvite:hover,
+.friendlistListContainer .friendInviteButton.bright.acceptFriendInvite {
+	color: var(--fl-ingame-rail, #4ade80) !important;
+}
+
+.friendlistListContainer .friendInviteButton.declineFriendInvite:hover,
+.friendlistListContainer .friendInviteButton.bright.declineFriendInvite {
+	color: var(--fl-danger, #f87171) !important;
+}
+
+.friendlistListContainer .friendInviteButton.bright.acceptFriendInvite {
+	background: var(--fl-ingame-bg, rgba(74, 222, 128, 0.18)) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 50%, transparent) !important;
+}
+
+.friendlistListContainer .friendInviteButton.bright.declineFriendInvite {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 18%, transparent) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-danger, #f87171) 50%, transparent) !important;
+}
+
+.friendlistListContainer .friendInviteContainer {
+	position: relative;
+}
+
+.friendlistListContainer .friendInviteBlockContainer {
+	top: 0;
+	bottom: 0;
+	align-items: center;
+	gap: 10px;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: var(--corner-radius-extra-small, 4px);
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.08)) !important;
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.16));
+	transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.14)) !important;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox.Active {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 55%, transparent) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-danger, #f87171) 85%, transparent);
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox svg {
+	display: block;
+	width: 12px;
+	height: 12px;
+	margin: 2px;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .DialogCheckbox svg path {
+	stroke: #ffffff !important;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .blockCommunicationLabel {
+	margin: 0 !important;
+	font-size: 12.5px !important;
+	line-height: 1.3;
+	color: var(--fl-text, #f1f5f9) !important;
+	text-shadow: none !important;
+}
+
+.friendlistListContainer .friendInviteBlockContainer .blockCommunicationLabel.subtitle {
+	font-size: 11px !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer {
+	padding: 0 !important;
+}
+
+.friendlistListContainer .confirmInviteRequestActions {
+	gap: 8px;
+	margin: 8px 10px 4px !important;
+	padding: 0 !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 28px;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: var(--corner-radius-small, 8px);
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.08)) !important;
+	background-image: none !important;
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.14));
+	color: var(--fl-text, #f1f5f9) !important;
+	font-size: 13px !important;
+	transition: background-color 0.12s ease, opacity 0.12s ease;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton:not(.dim):hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.14)) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton.confirmInvites {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 36%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 55%, transparent);
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton.confirmInvites:not(.dim):hover {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 52%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .confirmInviteButton.dim {
+	opacity: 0.45;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends {
+	top: 2px !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--corner-radius-extra-small, 6px);
+	transition: background-color 0.14s ease;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.09));
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends svg {
+	width: 16px !important;
+	height: 16px !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends .SVGIcon_Arrow polyline {
+	stroke: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.friendlistListContainer .confirmInviteRequestContainer .cancelAddFriends:hover .SVGIcon_Arrow polyline {
+	stroke: var(--fl-text, #f1f5f9) !important;
+}
+
+/* ---- Two-Column Wide Friends Window ---- */
+
+@media (min-width: 540px) {
+	.friendlistListContainer .friendGroup .groupList,
+	.friendlistListContainer .friendGroup.gameGroup .friendsContainer:not(.groupCollapsed) {
+		display: grid !important;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 4px;
+		row-gap: 2px;
+		padding: 0 6px !important;
+		box-sizing: border-box;
+	}
+
+	.friendlistListContainer .friendGroup .groupList .friendCategoryContainer,
+	.friendlistListContainer .friendGroup .groupList .friend,
+	.friendlistListContainer .friendGroup.gameGroup .friendsContainer .friend {
+		margin: 0 !important;
+		min-width: 0;
+	}
+
+	.friendlistListContainer .friendGroup.gameGroup .friendsContainer .SteamPlayerGroupFooter {
+		grid-column: 1 / -1;
+	}
+
+	.friendlistListContainer .friendGroup.gameGroup .SteamPlayerGroupLines {
+		display: none;
+	}
+}
+
+/* ---- Signed Out / Offline / Error Card ---- */
+
+.BuOf-FVyBVY- {
+	background: transparent !important;
+	align-items: center;
+	justify-content: center;
+	padding: 24px 20px !important;
+	box-sizing: border-box;
+}
+
+._4HFTHtG6xpI- {
+	position: relative;
+	height: auto !important;
+	width: 100% !important;
+	max-width: 300px !important;
+	margin: 0 auto !important;
+	padding: 26px 22px 22px !important;
+	border-radius: var(--corner-radius-large, 16px) !important;
+	background-color: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.52)) !important;
+	background-image: var(--fl-pane-noise, none);
+	backdrop-filter: var(--fl-capsule-filter, blur(20px) saturate(1.45));
+	-webkit-backdrop-filter: var(--fl-capsule-filter, blur(20px) saturate(1.45));
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	box-shadow: var(--fl-pane-rim), var(--glass-shadow-menu, 0 12px 32px rgba(0, 0, 0, 0.3)) !important;
+	align-items: center;
+	justify-content: center;
+	text-align: center !important;
+	box-sizing: border-box;
+}
+
+._4HFTHtG6xpI-::before {
+	content: "";
+	width: 40px;
+	height: 40px;
+	border-radius: var(--corner-radius-medium, 10px);
+	background-color: var(--fl-subtle, rgba(255, 255, 255, 0.06));
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12));
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23808b9a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18.36 6.64A9 9 0 0 1 20.77 15'/%3E%3Cpath d='M6.16 6.16a9 9 0 1 0 12.68 12.68'/%3E%3Cpath d='M12 2v4'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 19px 19px;
+	margin-bottom: 14px;
+	flex: none;
+}
+
+._4HFTHtG6xpI- .rgqqPbUVI54- {
+	margin: 0 0 6px !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	line-height: 1.35 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	text-transform: none !important;
+	letter-spacing: 0.01em;
+}
+
+._4HFTHtG6xpI- .h6xAtUF-QSo- {
+	margin: 0 0 20px !important;
+	font-size: 12.5px !important;
+	line-height: 1.6 !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	text-align: center !important;
+}
+
+._4HFTHtG6xpI- .HJzZbnpbfhw-,
+._4HFTHtG6xpI- button.HJzZbnpbfhw- {
+	width: 100% !important;
+	min-width: 160px !important;
+	max-width: 220px !important;
+	height: 36px !important;
+	margin: 0 auto !important;
+	padding: 0 24px !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	border: none !important;
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 36%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 55%, transparent) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	font-family: inherit !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	text-transform: none !important;
+	letter-spacing: 0.02em;
+	transition: background-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+._4HFTHtG6xpI- .HJzZbnpbfhw-:hover {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 52%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 75%, transparent) !important;
+}
+
+._4HFTHtG6xpI- .HJzZbnpbfhw-:active {
+	transform: scale(0.97);
+}
+
+.y4kCbzNyYWY- {
+	margin: 8px 10px !important;
+	padding: 10px 12px !important;
+	border-radius: var(--corner-radius-small, 9px) !important;
+	background: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.5)) !important;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.y4kCbzNyYWY- .-a6BqSkxcz0-.DialogButton {
+	border-radius: var(--corner-radius-small, 7px) !important;
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 36%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 55%, transparent) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+/* ---- Group Chats Drawer & Footer ---- */
+
+.FriendsListChatSection {
+	width: 100% !important;
+	flex-shrink: 0 !important;
+	min-height: 34px !important;
+	margin: 0 !important;
+	border-radius: 0 !important;
+	border: none !important;
+	border-top: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	background: var(--fl-header-bg, rgba(var(--main, 0, 0, 0), 0.24)) !important;
+	box-sizing: border-box;
+}
+
+.friendsListSectionTitle.chatSectionTitle {
+	height: 34px !important;
+	min-height: 34px !important;
+	display: flex !important;
+	align-items: center;
+	padding: 0 28px 0 10px !important;
+	margin: 0 !important;
+	background-color: transparent !important;
+	border-radius: 0 !important;
+	box-sizing: border-box;
+	transition: background-color 0.14s ease;
+}
+
+.friendsListSectionTitle.chatSectionTitle:hover {
+	background-color: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+}
+
+.friendsListSectionTitle.chatSectionTitle .ToggleGroupChatList {
+	width: 22px !important;
+	height: 22px !important;
+	margin: 0 6px 0 0 !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	flex: none !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	opacity: 0.78;
+	transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.friendsListSectionTitle.chatSectionTitle:hover .ToggleGroupChatList {
+	opacity: 1;
+	color: var(--fl-text, #f1f5f9);
+}
+
+.friendsListSectionTitle.chatSectionTitle .ToggleGroupChatList svg {
+	width: 12px !important;
+	height: 12px !important;
+}
+
+.friendsListSectionTitle.chatSectionTitle .voiceRoomDragBar {
+	flex: 1 1 auto !important;
+	height: 100% !important;
+	display: flex !important;
+	align-items: center;
+	min-width: 0;
+}
+
+.friendsListSectionTitle.chatSectionTitle .groupChatSectionTitle {
+	padding: 0 !important;
+	margin: 0 !important;
+	line-height: 1 !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.02em;
+	color: var(--fl-text, #f1f5f9) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.friendsListSectionTitle.chatSectionTitle .createChatRoomButton {
+	width: 26px !important;
+	height: 26px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	flex: none !important;
+	border-radius: var(--corner-radius-small, 7px) !important;
+	border: 1px solid transparent !important;
+	background: transparent !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.friendsListSectionTitle.chatSectionTitle .createChatRoomButton svg {
+	width: 16px !important;
+	height: 16px !important;
+}
+
+.friendsListSectionTitle.chatSectionTitle .createChatRoomButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1)) !important;
+	border-color: var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.friendsListSectionTitle.chatSectionTitle .createChatRoomButton:active {
+	transform: scale(0.92);
+}
+
+.chatRoomListContainer {
+	background: transparent !important;
+}
+
 .ChatRoomGroupAvatar_initials {
 	background: unset;
 	background-clip: unset;
@@ -89,247 +1866,1927 @@ html.friendsui-container body {
 	text-shadow: unset;
 }
 
-/* ========================================
-   Chat Window
-   ======================================== */
-
-/* Chat Title Bar */
-.titleBarContainer.ChatTabs {
-	background-color: rgba(var(--main), 0.3) !important;
-	border: unset;
-	box-shadow: unset;
+.friendListFooter {
+	min-height: 0 !important;
+	height: auto !important;
+	background: var(--fl-header-bg, rgba(var(--main, 0, 0, 0), 0.24)) !important;
+	border-top: none !important;
+	box-shadow: none !important;
 }
 
-/* Chat Header - Hide */
-.chatWindow .chatHeader {
-	background: transparent !important;
+/* ---- Chat Tabs & Title Bar ---- */
+
+.titleBarContainer.ChatTabs {
+	height: 48px !important;
+	min-height: 48px !important;
+	padding: 0 !important;
+	box-sizing: border-box;
+	background: var(--fl-header-bg, rgba(var(--main, 0, 0, 0), 0.24)) !important;
+	background-image: none !important;
+	border-bottom: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	box-shadow: none !important;
+}
+
+.titleBarContainer.ChatTabs .chatTitleBar {
+	height: 48px !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls,
+.chatTabSetContainer .chatTabSelector {
+	box-sizing: border-box;
+	height: 32px !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.06)) !important;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.14));
+	border-radius: var(--corner-radius-full, 999px) !important;
+	box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.16));
+}
+
+.titleBarContainer.ChatTabs .window-controls {
+	flex: none;
+	align-items: center;
+	gap: 2px;
+	margin: 6px 8px 0 0;
+	padding: 0 3px;
+	-webkit-app-region: no-drag !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls .windowControlButton {
+	width: 30px !important;
+	height: 24px !important;
+	border-radius: var(--corner-radius-full, 999px) !important;
+	-webkit-app-region: no-drag !important;
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.titleBarContainer.ChatTabs .window-controls .title-area-icon-inner {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls svg :is(line, rect) {
+	stroke: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	transition: stroke 0.14s ease;
+}
+
+.titleBarContainer.ChatTabs .window-controls .minimizeButton svg {
+	translate: 0 -1px;
+}
+
+.titleBarContainer.ChatTabs .window-controls .windowControlButton:hover svg :is(line, rect) {
+	stroke: var(--fl-text, #f1f5f9) !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls .windowControlButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.12)) !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls .closeButton:hover {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 82%, transparent) !important;
+}
+
+.titleBarContainer.ChatTabs .window-controls .closeButton:hover svg :is(line, rect) {
+	stroke: #ffffff !important;
+}
+
+.titleBarContainer.ChatTabs .chatTabSetContainer {
+	position: relative !important;
+	top: 0 !important;
+	margin: 0 !important;
+	height: 48px !important;
+	padding: 3px 118px 2px 8px !important;
+	box-sizing: border-box;
+	display: flex !important;
+	align-items: center;
+}
+
+.titleBarContainer.ChatTabs .HorizontalMiniSlider,
+.titleBarContainer.ChatTabs .chatTabList {
+	height: 43px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: flex-start;
+}
+
+.titleBarContainer.ChatTabs .chatTabList {
+	-webkit-app-region: no-drag;
+	overflow-y: hidden !important;
+}
+
+/* Scroll-driven edge fade on overflowed chat tabs */
+@property --lm-cut-start {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --lm-cut-end {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 100%;
+}
+
+@property --lm-soft-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --lm-soft-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --lm-seen-start {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 1;
+}
+
+@property --lm-seen-end {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 1;
+}
+
+.titleBarContainer.ChatTabs .chatTabList .ChatTab {
+	--lm-seen: rgb(0 0 0 / calc(var(--lm-seen-start) * var(--lm-seen-end)));
+	mask-image: linear-gradient(
+		to right,
+		transparent var(--lm-cut-start),
+		var(--lm-seen) calc(var(--lm-cut-start) + var(--lm-soft-start)),
+		var(--lm-seen) calc(var(--lm-cut-end) - var(--lm-soft-end)),
+		transparent var(--lm-cut-end)
+	);
+	animation: lm-tab-cut-end linear both, lm-tab-cut-start linear both;
+	animation-timeline: view(inline);
+	animation-range: entry, exit;
+}
+
+@keyframes lm-tab-cut-end {
+	0% {
+		--lm-cut-end: 0%;
+		--lm-soft-end: 48px;
+		--lm-seen-end: 0;
+	}
+	40% {
+		--lm-seen-end: 1;
+	}
+	80% {
+		--lm-cut-end: 80%;
+		--lm-soft-end: 48px;
+	}
+	100% {
+		--lm-cut-end: 100%;
+		--lm-soft-end: 0px;
+		--lm-seen-end: 1;
+	}
+}
+
+@keyframes lm-tab-cut-start {
+	0% {
+		--lm-cut-start: 0%;
+		--lm-soft-start: 0px;
+		--lm-seen-start: 1;
+	}
+	20% {
+		--lm-cut-start: 20%;
+		--lm-soft-start: 48px;
+	}
+	60% {
+		--lm-seen-start: 1;
+	}
+	100% {
+		--lm-cut-start: 100%;
+		--lm-soft-start: 48px;
+		--lm-seen-start: 0;
+	}
+}
+
+.titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar {
+	height: 5px !important;
+}
+
+.titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar-thumb {
+	background-color: var(--fl-scrollbar, rgba(255, 255, 255, 0.18));
+}
+
+.titleBarContainer.ChatTabs .chatTabList::-webkit-scrollbar-thumb:hover {
+	background-color: var(--fl-scrollbar-hover, rgba(255, 255, 255, 0.34));
+}
+
+.titleBarContainer.ChatTabs .ChatTabTransitionGroup {
+	height: 38px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+}
+
+.chatTabSetContainer .ChatTab {
+	position: relative !important;
+	height: 38px !important;
+	min-height: 38px !important;
+	margin: 0 4px 0 0 !important;
+	padding: 0 6px 2px 9px !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	overflow: hidden !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.04)) !important;
+	background-image: none !important;
+	border: 1px solid transparent !important;
+	box-shadow: none !important;
+	box-sizing: border-box;
+	transition: background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+/* Smooth tab open & close fold transitions */
+.chatTabSetContainer .ChatTab:is(.yQO-MCYcC7w-, .meFb-FcLEnU-) {
+	animation: none !important;
+	transform: none;
+	transition: 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+	transition-property: width, margin, padding, opacity !important;
+}
+
+.chatTabSetContainer .ChatTab.yQO-MCYcC7w-:not(._3frrBVC9jPc-),
+.chatTabSetContainer .ChatTab.IEJzN1NbRPw- {
+	width: 0;
+	margin-right: 0 !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+	border-left-width: 0 !important;
+	border-right-width: 0 !important;
+	opacity: 0;
+}
+
+.chatTabSetContainer .ChatTab:is(.yQO-MCYcC7w-, .meFb-FcLEnU-) > .IIEeOQ9-j-A- {
+	flex: none;
+	width: 172px;
+}
+
+/* Replace Steam's tab separator with an animated bottom accent line */
+.chatTabSetContainer .ChatTab.ChatTab::before {
 	display: none;
 }
 
-/* Chat Window */
-.chatWindow {
-	border-top-left-radius: var(--corner-radius-large);
-	border-top-right-radius: var(--corner-radius-large);
+.chatTabSetContainer .ChatTab.ChatTab::after {
+	content: "";
+	position: absolute;
+	top: auto;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: auto;
+	height: 2px;
+	background: var(--fl-accent, var(--md-sys-color-primary, #aac7ff)) !important;
+	transform: scaleX(0);
+	transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+	pointer-events: none;
 }
 
-/* Chat Dialogs */
-.chatDialogs, .chatWindow {
+.chatTabSetContainer .ChatTab:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.09)) !important;
+	border-color: var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+}
+
+.chatTabSetContainer .ChatTab.Active {
+	background: var(--fl-selected, rgba(170, 199, 255, 0.16)) !important;
+	border-color: var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.16)) !important;
+}
+
+.chatTabSetContainer .ChatTab.Active::after {
+	transform: scaleX(1);
+}
+
+.chatTabSetContainer .chatTabSelector {
+	align-self: flex-start;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	margin: 3px 0 0 6px !important;
+	transition: background-color 0.14s ease;
+}
+
+.chatTabSetContainer .chatTabSelector:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.12)) !important;
+}
+
+.chatTabSetContainer .chatTabSelector .SVGIcon_DownArrowContextMenu {
+	width: 12px !important;
+	height: 12px !important;
+	margin: 0 !important;
+	fill: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	translate: 1.3px 1.35px;
+	transition: fill 0.14s ease;
+}
+
+.chatTabSetContainer .chatTabSelector:hover .SVGIcon_DownArrowContextMenu {
+	fill: var(--fl-text, #f1f5f9);
+}
+
+.chatTabSetContainer .chatTabSelector.UnreadMessages .ChatUnreadMessageIndicator {
+	width: 100% !important;
+	height: 100% !important;
+	border-radius: inherit;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .ChatTabRow {
+	height: 100% !important;
+	align-items: center;
+	gap: 6px;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .friend {
+	padding: 0 !important;
+	margin: 0 !important;
 	background: transparent !important;
+	align-items: center !important;
 }
 
-/* Sus Chat */
-._3wFuYH9O5rw8qUqBzD1L7w {
-	box-shadow: unset;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder {
+	position: relative !important;
+	width: 24px !important;
+	height: 24px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	transform: none !important;
+	flex: none !important;
 }
 
-/* ========================================
-   Chat Tabs
-   ======================================== */
-
-.chatTabSetContainer.inclient {
-	margin-left: 18px;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder img.avatar {
+	width: 24px !important;
+	height: 24px !important;
+	border-radius: 50% !important;
+	border: none !important;
+	display: block;
 }
 
-._2XZq-_f6npaQdAgeRzKIkz {
-	border-top-left-radius: var(--corner-radius-medium);
-	border-top-right-radius: var(--corner-radius-medium);
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .avatarHolder .avatarStatus {
+	width: 8px !important;
+	height: 8px !important;
+	border-width: 1.5px !important;
 }
 
-/* Friend Tab */
-._2XZq-_f6npaQdAgeRzKIkz.Yd-DsWkYiFiYwpci--Yk_ {
-	background-color: rgba(var(--main), 0.1) !important;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .labelHolder {
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: center !important;
+	gap: 1px !important;
+	height: auto !important;
+	padding: 0 !important;
+	margin-left: 7px !important;
+	min-width: 0 !important;
 }
 
-/* ========================================
-   Chat Input Area
-   ======================================== */
-
-/* Input Container */
-.chatEntry {
-	background-color: rgba(var(--main), 0.3) !important;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .statusAndName {
+	height: auto !important;
+	line-height: 15px !important;
 }
 
-._3Ule3rolhZJiBN4yNNtk1s {
-	background-color: rgba(var(--main), 0.3) !important;
-	border: unset;
-	box-shadow: unset;
-	border-radius: var(--corner-radius-full);
-	order: 2;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerName {
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+	line-height: 15px !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
 }
 
-/* Emoji & Special Content Buttons */
-.Aupswi7-c-w3XwNO5cp2i,
-._3zOBeq5W4cNK3lRz_7aroW {
-	background-color: transparent !important;
-	border-radius: var(--corner-radius-full) !important;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .friend.ingame .playerName {
+	color: var(--fl-ingame, #86efac) !important;
 }
 
-/* Avatar - Circle */
-.nibodjvvrm86uCfnnAn4g.avatarHolder {
-	border-radius: var(--corner-radius-full) !important;
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .friend.online:not(.ingame) .playerName {
+	color: var(--fl-online, #6dcff6) !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .friend.offline .playerName {
+	color: var(--fl-text-muted, rgba(226, 232, 240, 0.8)) !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .richPresenceContainer {
+	height: auto !important;
+	margin: 0 !important;
+	line-height: 13px !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .gameName,
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .richPresenceLabel {
+	font-size: 10.5px !important;
+	line-height: 13px !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .playerNickname {
+	font-size: 12px !important;
+	font-weight: 400;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.chatTabSetContainer .ChatTab.Active .playerName {
+	font-weight: 600 !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .CloseButton {
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--corner-radius-extra-small, 5px) !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	opacity: 0.65;
+	transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .CloseButton:hover {
+	opacity: 1;
+	color: var(--fl-text, #f1f5f9);
+	background: var(--fl-hover, rgba(255, 255, 255, 0.14)) !important;
+}
+
+:is(.chatTabSetContainer, .ChatTabsContextMenu) .ChatTab .CloseButton svg {
+	width: 9px !important;
+	height: 9px !important;
+}
+
+.ChatTabsContextMenu .ChatTab.ChatTab {
+	height: 36px !important;
+	padding: 0 6px 0 9px !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: transparent !important;
+	box-sizing: border-box;
+}
+
+.ChatTabsContextMenu .ChatTab.ChatTab::before,
+.ChatTabsContextMenu .ChatTab.ChatTab::after {
+	display: none;
+}
+
+/* ---- Chat Window & History ---- */
+
+.chatWindow {
+	--lm-entry-gap: 10px;
+	--lm-entry-h: 52px;
+	--lm-entry-space: calc(var(--lm-entry-h) + var(--lm-entry-gap));
+}
+
+.chatWindow,
+.chatWindow.MultiUserChat,
+.ChatRoomGroupDialog_contents,
+.ChatRoomGroupDialog_history,
+.ChatHistoryContainer,
+.chatHistoryScroll,
+.chatHistory,
+.FriendChatTypingNotification {
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+}
+
+.chatWindow .chatHeader {
+	background: var(--fl-header-bg, rgba(var(--main, 0, 0, 0), 0.24)) !important;
+	background-image: none !important;
+	border-bottom: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+}
+
+.chatWindow .chatHeaderGradient {
+	display: none !important;
+}
+
+/* Invite button (top right of chat window) */
+.inviteAnotherFriendButton {
+	width: 30px !important;
+	height: 30px !important;
+	top: 10px !important;
+	inset-inline-end: 14px !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	background: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.45)) !important;
+	backdrop-filter: var(--fl-capsule-filter, blur(16px) saturate(1.35));
+	-webkit-backdrop-filter: var(--fl-capsule-filter, blur(16px) saturate(1.35));
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	box-shadow: var(--fl-pane-rim) !important;
+	transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.inviteAnotherFriendButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.12)) !important;
+	border-color: color-mix(in srgb, var(--fl-text, #f1f5f9) 20%, var(--glass-rim-edge, rgba(255, 255, 255, 0.14))) !important;
+}
+
+.inviteAnotherFriendButton:active {
+	transform: scale(0.92);
+}
+
+.inviteAnotherFriendButton .SVGIcon_Button {
+	width: 16px !important;
+	height: 16px !important;
+	margin: 0 !important;
+	fill: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.inviteAnotherFriendButton .SVGIcon_Button line {
+	stroke: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.inviteAnotherFriendButton:hover .SVGIcon_Button {
+	fill: var(--fl-text, #f1f5f9) !important;
+}
+
+.inviteAnotherFriendButton:hover .SVGIcon_Button line {
+	stroke: var(--fl-text, #f1f5f9) !important;
+}
+
+/* CRITICAL for js/chat-anim.js: no stacking context so sent bubbles fly over capsule */
+.chatWindow .ChatHistoryContainer {
+	z-index: auto;
+}
+
+.chatHistory {
+	padding: 8px 6px calc(14px + var(--lm-entry-space, 0px)) !important;
+	box-sizing: border-box;
+}
+
+.chatHistoryScroll {
+	overflow-x: hidden !important;
+}
+
+.chatHistoryScroll::-webkit-scrollbar-track {
+	margin-bottom: var(--lm-entry-space, 0px);
+}
+
+/* Date dividers */
+.chatHistory .msg.timeDivision {
+	margin: 14px 12px 10px !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.02em;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.chatHistory .msg.timeDivision .preHorizDivider,
+.chatHistory .msg.timeDivision .horizDivider {
+	background: var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	height: 1px !important;
+}
+
+/* Speaker headers */
+.chatHistory .ChatMessageBlock {
+	margin: 4px 4px !important;
+	padding: 4px 0 !important;
+	border-radius: var(--corner-radius-small, 9px);
+}
+
+.chatHistory .ChatSpeaker {
+	margin-top: 4px !important;
+	padding: 2px 10px !important;
+}
+
+.chatHistory .ChatSpeaker .speaker {
+	display: flex !important;
+	align-items: center;
+	gap: 8px;
+}
+
+.chatHistory .ChatSpeaker .speakerHoverArea {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 9px;
+}
+
+.chatHistory .ChatSpeaker .speakerAvatar,
+.chatHistory .ChatSpeaker .speakerAvatar .avatarHolder {
+	position: relative !important;
+	width: 26px !important;
+	height: 26px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	transform: none !important;
+	flex: none !important;
+}
+
+.chatHistory .ChatSpeaker .speakerAvatar img.avatar {
+	width: 26px !important;
+	height: 26px !important;
+	border-radius: 50% !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+.chatHistory .ChatSpeaker .speakerAvatar .avatarStatus {
+	width: 8px !important;
+	height: 8px !important;
+	border-width: 1.5px !important;
+}
+
+.chatHistory .ChatSpeaker .speakerStatus {
+	display: none !important;
+}
+
+.chatHistory .ChatSpeaker .speakerName {
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+	line-height: 1.25 !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.chatHistory .ChatSpeaker .playerNickname {
+	font-weight: 400 !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+.chatHistory .ChatSpeaker .speakerTimeStamp,
+.chatHistory .FriendChatTimeStamp {
+	font-size: 11px !important;
+	font-variant-numeric: tabular-nums;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.74)) !important;
+	text-shadow: var(--text-shadow-contrast, 0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.chatHistory .ChatSpeaker .speakerTimeStamp {
+	margin-left: 6px !important;
+}
+
+/* ---- Suspicious Chat Notice Banner ---- */
+
+.v4-xRf0pGs4- {
+	position: relative;
+	align-items: center !important;
+	gap: 12px;
+	margin: 8px var(--lm-entry-gap, 10px) 0 !important;
+	padding: 12px 40px 12px 14px !important;
+	border-radius: var(--corner-radius-medium, 12px) !important;
+	background-color: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.52)) !important;
+	background-image: var(--fl-pane-noise, none);
+	backdrop-filter: var(--fl-capsule-filter, blur(20px) saturate(1.4));
+	-webkit-backdrop-filter: var(--fl-capsule-filter, blur(20px) saturate(1.4));
+	box-shadow: var(--fl-pane-rim), var(--glass-shadow-pill, 0 4px 16px rgba(0, 0, 0, 0.2)) !important;
+}
+
+.v4-xRf0pGs4-:has(.yq9n89qUpFY-) {
+	background-color: color-mix(in srgb, var(--fl-danger, #f87171) 14%, var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.52))) !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, var(--fl-danger, #f87171) 38%, transparent),
+		var(--glass-shadow-pill, 0 4px 16px rgba(0, 0, 0, 0.2)) !important;
+}
+
+.v4-xRf0pGs4- .A5B3PzNv4zs-,
+.v4-xRf0pGs4- .A5B3PzNv4zs- svg {
+	flex: none;
+	width: 36px !important;
+	height: 36px !important;
+	margin: 0 !important;
+}
+
+.yq9n89qUpFY- .triangle path {
+	stroke: var(--fl-danger, #f87171) !important;
+	fill: color-mix(in srgb, var(--fl-danger, #f87171) 18%, transparent) !important;
+}
+
+.yq9n89qUpFY- .exclamation line,
+.yq9n89qUpFY- .exclamation path {
+	stroke: var(--fl-danger, #f87171) !important;
+	fill: var(--fl-danger, #f87171) !important;
+}
+
+.FdEw9Wl4mLA- {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0 !important;
+}
+
+.EDRbc9tG640- {
+	margin: 0 0 3px !important;
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.v4-xRf0pGs4-:has(.yq9n89qUpFY-) .EDRbc9tG640- {
+	color: var(--fl-danger, #f87171) !important;
+}
+
+.zpXsJz3bDAw- {
+	font-size: 12px !important;
+	line-height: 1.55 !important;
+	color: var(--fl-text-muted, rgba(233, 237, 243, 0.8)) !important;
+}
+
+._8BPCcL74X9k- {
+	margin-top: 4px !important;
+}
+
+._8BPCcL74X9k- a {
+	font-size: 11px !important;
+	color: var(--fl-online, var(--fl-accent, #aac7ff)) !important;
+	text-decoration: none !important;
+}
+
+._8BPCcL74X9k- a:hover {
+	text-decoration: underline !important;
+}
+
+.SR0wUKV6Mq8- {
+	flex: none;
+	align-self: center !important;
+	height: auto !important;
+	margin: 0 !important;
+}
+
+.gWbLN69MfuA-.DialogButton {
+	width: auto !important;
+	min-width: 0 !important;
+	height: 30px !important;
+	padding: 0 14px !important;
+	border: none !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.08)) !important;
+	background-image: none !important;
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.16)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	font-size: 13px !important;
+	line-height: 30px !important;
+	transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.gWbLN69MfuA-.DialogButton:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.14)) !important;
+}
+
+.v4-xRf0pGs4-:has(.yq9n89qUpFY-) .gWbLN69MfuA-.DialogButton {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 20%, transparent) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-danger, #f87171) 46%, transparent) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.v4-xRf0pGs4-:has(.yq9n89qUpFY-) .gWbLN69MfuA-.DialogButton:hover {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 34%, transparent) !important;
+}
+
+.pSHOk1-C47g- {
+	position: absolute !important;
+	top: 8px !important;
+	right: 8px !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 24px !important;
+	height: 24px !important;
+	margin: 0 !important;
+	border-radius: var(--corner-radius-extra-small, 6px);
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pSHOk1-C47g-:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1));
+	color: var(--fl-text, #f1f5f9);
+}
+
+.pSHOk1-C47g- svg {
+	width: 10px !important;
+	height: 10px !important;
+	margin: 0 !important;
+}
+
+.pSHOk1-C47g- svg line {
+	stroke: currentColor !important;
+}
+
+/* ---- Glass Message Bubbles & Content Blocks ---- */
+
+.chatHistory .msg.MsgWithAddons {
+	margin: 1px 6px !important;
+	padding: 2px 10px 2px 45px !important;
+	font-size: 13.5px !important;
+	line-height: 1.52 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.chatHistory .msg .msgText {
+	display: inline-block !important;
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 5px 11px;
+	border-radius: 4px var(--corner-radius-medium, 12px) var(--corner-radius-medium, 12px) var(--corner-radius-medium, 12px);
+	background: var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.50));
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12));
+	box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.14));
+	backdrop-filter: var(--fl-bubble-filter, blur(6px) saturate(1.3));
+	-webkit-backdrop-filter: var(--fl-bubble-filter, blur(6px) saturate(1.3));
+	color: var(--fl-text, #f1f5f9);
+	overflow-wrap: anywhere;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.chatHistory .msg.isCurrentUser .msgText {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 22%, var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.36)));
+	border-color: color-mix(in srgb, var(--fl-accent, #aac7ff) 36%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12)));
+}
+
+.chatHistory .msg.isCurrentUser:not(.ChatMessageErrorSending, .ChatMsgSlashEmote) .msgText {
+	color: var(--fl-text, #f1f5f9);
+}
+
+/* CRITICAL for js/chat-anim.js: flying sent bubble sits above floating capsule */
+.chatHistory .msg.lm-fly {
+	z-index: 30;
 	position: relative;
 }
 
-._3h-QRJGxnVOIExtHD1R0f2.avatar {
-	border-radius: var(--corner-radius-full) !important;
+.chatHistory .msg.MsgWithAddons:hover {
+	background: none !important;
 }
 
-/* Avatar Status - Bottom Right */
-._3xUpb5DWXPFNcHHIcv-9pe.avatarStatus {
-	position: absolute !important;
-	bottom: 0 !important;
-	right: 0 !important;
-	left: unset !important;
-	top: unset !important;
-	width: 10px !important;
-	height: 10px !important;
-	border-radius: 50% !important;
-	border: unset !important;
-	z-index: 1 !important;
+.chatHistory .msg.MsgWithAddons:hover .msgText {
+	border-color: color-mix(in srgb, var(--fl-text, #f1f5f9) 22%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12)));
 }
 
-/* Offline Status - Gray Fill */
-.nibodjvvrm86uCfnnAn4g.avatarHolder.offline ._3xUpb5DWXPFNcHHIcv-9pe.avatarStatus {
-	background: #898989 !important;
+.chatHistory .msg .msgText.EmoticonOnly img.emoticon {
+	margin: 0;
+	vertical-align: top;
 }
 
-/* Away Status - Light Blue */
-.nibodjvvrm86uCfnnAn4g.awayOrSnooze ._3xUpb5DWXPFNcHHIcv-9pe.avatarStatus {
-	background: #4C91AC !important;
+/* Unwrap media, link previews, invites and code blocks so they keep their own cards */
+.chatHistory .msg .msgText:has(
+	.BBCodeImageWrapper,
+	.chatImageFull,
+	.OpenGraphMessageURL,
+	.InviteLinkContainer,
+	.ChatMessageInvite,
+	video,
+	._1D1P3koA0qE-,
+	.RFox7pgHGBM-
+) {
+	padding: 0;
+	background: none;
+	border: none;
+	box-shadow: none;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
 }
 
-/* Input Text Area */
-._113iuw_HlE_qSgt9cGWCSv {
-	margin-right: 92px;
-	border-radius: var(--corner-radius-full);
-	border-top-right-radius: 0px;
-	border-bottom-right-radius: 0px;
-	align-content: center;
+.chatHistory .msg .msgText a {
+	color: var(--fl-online, var(--fl-accent, #aac7ff)) !important;
+	text-decoration: none;
 }
 
-/* Send Button */
-._3Ule3rolhZJiBN4yNNtk1s .RVIs84dAE6wHcjH9tkinc {
-	border: unset;
-	outline: unset;
-	box-shadow: unset;
-	border-radius: var(--corner-radius-full);
-	background: rgba(var(--main), 0.5) !important;
+.chatHistory .msg .msgText a:hover {
+	text-decoration: underline;
 }
 
-/* Emoji & File Button */
-._2WfNoLBdfKwyutA6ho4aSH {
+/* /me slash emote chip */
+.chatHistory .msg.ChatMsgSlashEmote .speaker {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 0 !important;
+	padding: 2px 12px 2px 2px !important;
+	border-radius: var(--corner-radius-full, 999px);
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 16%, var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.36))) !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 28%, transparent),
+		inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.14));
+	color: var(--fl-online, var(--fl-accent, #aac7ff)) !important;
+	line-height: 20px !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerHoverArea {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 6px;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerAvatar {
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 !important;
+	border-radius: 50%;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerStatus {
+	display: none !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerName {
+	font-weight: 600;
+	color: inherit !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .msgText {
+	display: inline !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.chatHistory .msg.ChatMsgSlashEmote .speakerTimeStamp {
+	margin-left: 2px;
+	font-size: 11px !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+}
+
+/* /code and [pre] blocks */
+.chatHistory ._1D1P3koA0qE-,
+.chatHistory .RFox7pgHGBM- {
+	margin: 2px 0 !important;
+	padding: 8px 12px !important;
+	border: none !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	background: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.48)) !important;
+	box-shadow: var(--fl-pane-rim, inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.14))) !important;
+	backdrop-filter: blur(12px) saturate(1.3);
+	-webkit-backdrop-filter: blur(12px) saturate(1.3);
+	font-family: "Cascadia Mono", Consolas, "Courier New", monospace !important;
+	font-size: 12.5px !important;
+	line-height: 1.55 !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.chatHistory ._1D1P3koA0qE- :is(.pln, .pun, .opn, .clo) {
+	color: var(--fl-text, #f1f5f9);
+}
+.chatHistory ._1D1P3koA0qE- .kwd {
+	color: color-mix(in srgb, #d946ef 68%, var(--fl-text, #f1f5f9));
+}
+.chatHistory ._1D1P3koA0qE- .str,
+.chatHistory ._1D1P3koA0qE- .atv {
+	color: var(--fl-ingame, #86efac);
+}
+.chatHistory ._1D1P3koA0qE- .com {
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.55));
+	font-style: italic;
+}
+.chatHistory ._1D1P3koA0qE- .typ,
+.chatHistory ._1D1P3koA0qE- :is(.dec, .var, .fun) {
+	color: var(--fl-online, #6dcff6);
+}
+.chatHistory ._1D1P3koA0qE- .lit {
+	color: var(--fl-away, #fde047);
+}
+.chatHistory ._1D1P3koA0qE- .tag {
+	color: var(--fl-danger, #f87171);
+}
+.chatHistory ._1D1P3koA0qE- .atn {
+	color: var(--fl-accent, #aac7ff);
+}
+
+/* Quotes */
+.chatHistory .JbjkmFd5tF8- {
+	margin: 2px 0 4px !important;
+	padding: 5px 10px !important;
+	border: none !important;
+	border-left: 2px solid color-mix(in srgb, var(--fl-accent, #aac7ff) 72%, transparent) !important;
+	border-radius: 2px var(--corner-radius-small, 8px) var(--corner-radius-small, 8px) 2px !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.05)) !important;
+	box-shadow: none !important;
+	color: var(--fl-text-muted, rgba(203, 213, 225, 0.8)) !important;
+	font-style: normal !important;
+}
+
+/* /random reels */
+.LeN376EU8CQ- > span:first-child {
+	color: var(--fl-online, var(--fl-accent, #aac7ff));
+	font-weight: 600;
+}
+
+.JAqRmjUCRhw- {
+	opacity: 1 !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	font-variant-numeric: tabular-nums;
+}
+
+.GQn8EYra-vY- {
+	min-width: 15px !important;
+	margin: 0 1px;
+	border: none !important;
+	border-radius: var(--corner-radius-extra-small, 5px) !important;
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1)) !important;
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.14));
+	color: var(--fl-text, #f1f5f9) !important;
+	font-variant-numeric: tabular-nums;
+}
+
+.Y9Jkh0hp7xM- {
+	display: none !important;
+}
+
+.LeN376EU8CQ-.ztF1wxF8-EQ- .GQn8EYra-vY- {
+	mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+
+/* Hover reaction & action toolbar pill */
+.chatHistory .msg .Addons {
+	background-color: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.52)) !important;
+	background-image: var(--fl-pane-noise, none);
+	backdrop-filter: var(--fl-capsule-filter, blur(16px) saturate(1.4));
+	-webkit-backdrop-filter: var(--fl-capsule-filter, blur(16px) saturate(1.4));
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.14)) !important;
+	border-radius: var(--corner-radius-small, 8px) !important;
+	box-shadow: var(--fl-pane-rim), var(--glass-shadow-pill, 0 4px 14px rgba(0, 0, 0, 0.22)) !important;
+	padding: 2px 4px !important;
+	gap: 2px;
+}
+
+.chatHistory .msg .Addons svg {
+	border-radius: var(--corner-radius-extra-small, 5px);
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.78));
+	transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.chatHistory .msg .Addons svg:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.12)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+/* Inline images, spoilers & link/invite cards */
+.chatHistory .BBCodeImageWrapper,
+.chatHistory .chatImageFull,
+.chatHistory .chatImageContainer img {
+	border-radius: var(--corner-radius-medium, 10px) !important;
+}
+
+.chatHistory .chatImageContainer {
+	display: flex;
+	width: auto;
+	min-width: 0 !important;
+	border-radius: var(--corner-radius-medium, 10px);
+}
+
+.chatHistory .BBCodeImageWrapper {
+	width: 100vw;
+	min-width: 0;
+}
+
+.chatHistory .msgText .spoilerMsgText {
+	border-color: var(--glass-rim-edge, rgba(255, 255, 255, 0.16));
+	border-radius: var(--corner-radius-small, 8px);
+}
+
+.chatHistory .spoilerMsgText:has(.BBCodeImageWrapper) {
+	padding: 0;
+	border: none;
+	border-radius: var(--corner-radius-medium, 10px);
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.16));
+}
+
+.chatHistory .OpenGraphMessageURL,
+.chatHistory .InviteLinkContainer,
+.chatHistory .ChatMessageInvite {
+	background: var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.36)) !important;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	border-radius: var(--corner-radius-medium, 10px) !important;
+	box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.12)) !important;
+}
+
+/* Room effect messages */
+.chatHistory .RoomEffectContainer {
+	gap: 10px;
+	min-width: 0;
+	margin: 4px 0;
+	padding: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font-family: inherit;
+}
+
+.chatHistory .RoomEffectIcon {
+	flex: none;
+	margin: 0;
+}
+
+.chatHistory .RoomEffectContainer > div {
+	flex: none;
+	margin: 0 0 0 auto !important;
+}
+
+.chatHistory .RoomEffectContainer .DialogButton {
+	width: auto;
+	min-width: 0;
+	height: 28px;
+	margin: 0;
+	padding: 0 12px !important;
+	font-size: 12px;
+	line-height: 28px;
+	white-space: nowrap;
+}
+
+/* Reaction pills under messages */
+.chatHistory .fQfksCn--ms- {
+	gap: 5px;
+	margin: 3px 0 2px;
+}
+
+.chatHistory .Peoo7SZxxBg- {
+	box-sizing: border-box;
+	align-items: center;
+	gap: 5px;
+	height: 24px;
+	margin: 0;
+	padding: 0 8px 0 5px;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+	border-radius: var(--corner-radius-full, 999px);
+	background: var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.36));
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.chatHistory .Peoo7SZxxBg-:hover {
+	border-color: color-mix(in srgb, var(--fl-text, #f1f5f9) 22%, var(--glass-rim-edge, rgba(255, 255, 255, 0.12))) !important;
+	background: var(--fl-hover, rgba(255, 255, 255, 0.12));
+}
+
+.chatHistory .Peoo7SZxxBg-[style*="141, 142, 148"] {
+	border-color: color-mix(in srgb, var(--fl-accent, #aac7ff) 46%, transparent) !important;
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 24%, var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.36)));
+}
+
+.chatHistory .Peoo7SZxxBg-[style*="141, 142, 148"]:hover {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 36%, var(--fl-bubble-bg, rgba(var(--main, 0, 0, 0), 0.36)));
+}
+
+.chatHistory .l5TjAsUnkRI- {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--fl-text, #f1f5f9);
+}
+
+.chatHistory .fQfksCn--ms- > .NGsh1AjXLo4- {
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 3px;
+	border-radius: 50%;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	opacity: 1;
+	transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.chatHistory .fQfksCn--ms- > .NGsh1AjXLo4-:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1));
+	color: var(--fl-text, #f1f5f9);
+}
+
+/* ---- Pure-CSS 3-Dot Bouncing Typing Indicator ---- */
+
+.chatWindow .FriendChatTypingNotification {
+	bottom: var(--lm-entry-space);
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	padding: 18px 10px 6px 30px;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.74));
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.FriendChatTypingNotification::before {
+	--lm-dot: radial-gradient(circle closest-side, var(--fl-text, #f1f5f9) 80%, transparent);
+	content: "";
+	flex: none;
+	box-sizing: border-box;
+	width: 34px;
+	height: 20px;
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.16));
+	border-radius: 4px 10px 10px 10px;
+	background:
+		var(--lm-dot),
+		var(--lm-dot),
+		var(--lm-dot),
+		linear-gradient(var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.5)), var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.5)));
+	background-repeat: no-repeat;
+	background-size: 4px 4px, 4px 4px, 4px 4px, auto;
+	background-position: 7px 7px, 14px 7px, 21px 7px, 0 0;
+	box-shadow: inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.14));
+	transform-origin: 0 0;
+}
+
+.FriendChatTypingNotification.FriendIsTyping::before {
+	animation: lm-typing 1.2s ease-in-out infinite, lm-typing-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes lm-typing {
+	0%, 60%, 100% {
+		background-position: 7px 7px, 14px 7px, 21px 7px, 0 0;
+	}
+	15% {
+		background-position: 7px 4px, 14px 7px, 21px 7px, 0 0;
+	}
+	30% {
+		background-position: 7px 7px, 14px 4px, 21px 7px, 0 0;
+	}
+	45% {
+		background-position: 7px 7px, 14px 7px, 21px 4px, 0 0;
+	}
+}
+
+@keyframes lm-typing-in {
+	from {
+		transform: scale(0.6);
+	}
+}
+
+/* ---- Floating Scroll-to-Bottom Capsule ---- */
+
+.ScrollToBottomButton {
+	bottom: calc(var(--lm-entry-space, 0px) + 8px) !important;
+	padding-top: 0 !important;
+	overflow: visible !important;
+}
+
+.ScrollToBottomButton > span {
+	padding: 5px 14px !important;
+	border-radius: var(--corner-radius-full, 999px) !important;
+	background-color: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.56)) !important;
+	background-image: var(--fl-pane-noise, none) !important;
+	backdrop-filter: var(--fl-capsule-filter, blur(18px) saturate(1.4));
+	-webkit-backdrop-filter: var(--fl-capsule-filter, blur(18px) saturate(1.4));
+	border: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.16)) !important;
+	box-shadow: var(--fl-pane-rim), var(--glass-shadow-pill, 0 4px 14px rgba(0, 0, 0, 0.22)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease !important;
+}
+
+.ScrollToBottomButton > span:hover {
+	background-color: var(--fl-hover, rgba(255, 255, 255, 0.16)) !important;
+	border-color: color-mix(in srgb, var(--fl-accent, #aac7ff) 55%, var(--glass-rim-edge, rgba(255, 255, 255, 0.16))) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	transform: translateY(-1px);
+}
+
+.ScrollToBottomButton.UnreadMessages > span {
+	background-color: color-mix(in srgb, var(--fl-accent, #aac7ff) 32%, var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.56))) !important;
+	border-color: color-mix(in srgb, var(--fl-accent, #aac7ff) 62%, transparent) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+/* ---- Floating Glass Capsule Chat Input (.chatEntry) ---- */
+
+.chatEntry {
+	z-index: 20 !important;
+	flex-wrap: nowrap !important;
+	align-items: flex-end;
+	gap: 2px;
+	box-sizing: border-box;
+	min-height: var(--lm-entry-h);
+	margin: calc(-1 * var(--lm-entry-space)) var(--lm-entry-gap) var(--lm-entry-gap);
+	padding: 6px !important;
+	border-radius: calc(var(--lm-entry-h) / 2);
+	background: none !important;
+	transition: none !important;
+}
+
+.chatEntry::before {
+	content: "";
 	position: absolute;
-	top: 6px;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	transition: box-shadow 0.16s ease;
+}
+
+.OneOnOneVoiceRoomControls,
+.chatEntry::before,
+.chatEntry .mentionDialog,
+.chatEntry .chatUploadContainer {
+	background-color: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.52));
+	background-image: var(--fl-pane-noise, none);
+	backdrop-filter: var(--fl-capsule-filter, blur(20px) saturate(1.45));
+	-webkit-backdrop-filter: var(--fl-capsule-filter, blur(20px) saturate(1.45));
+	box-shadow:
+		var(
+			--fl-pane-rim,
+			inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.22)),
+			inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.14))
+		),
+		var(--glass-shadow-pill, 0 6px 20px rgba(0, 0, 0, 0.24));
+}
+
+.chatEntry:focus-within::before {
+	box-shadow:
+		inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.26)),
+		inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 52%, transparent),
+		var(--glass-shadow-pill, 0 6px 20px rgba(0, 0, 0, 0.24));
+}
+
+.chatEntry > .disconnectBlocker {
+	margin: 0;
+	border-radius: inherit;
+}
+
+.chatEntry .mentionDialogPosition {
+	bottom: calc(100% + var(--lm-entry-gap));
+}
+
+.chatEntry .mentionDialog {
 	bottom: 0;
-	right: 72px;
-	background: unset;
-	border: unset;
-	outline: unset;
-	box-shadow: unset;
+	border-radius: var(--corner-radius-medium, 12px);
 }
 
-/* Voice Button */
-.ChatMessageEntryVoice {
-	background: unset;
-	border: unset;
-	outline: unset;
-	box-shadow: unset;
-}
-
-.VoiceToggle {
-	background: rgba(var(--main), 0.5) !important;
-	border: unset;
-	border-radius: var(--corner-radius-full);
-}
-
-/* ========================================
-   Chat Messages
-   ======================================== */
-
-/* Message Hover */
-.msg:hover {
-	background-color: var(--msg-hover) !important;
-	transition: var(--animation-basic-fast);
-}
-
-/* Chat History */
-.chatHistoryScroll {
-	background-color: rgba(var(--main), 0.5) !important;
-}
-
-/* Messages */
-.MultiUserChat .ChatMessageBlock .msg,
-.BBCodeImageWrapper {
+.chatEntry .chatEntryActionsContainer,
+.chatEntry .chatEntryActionsGroup,
+.chatEntry .ChatMessageEntryVoice {
 	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	border: none !important;
+	margin: 0 !important;
 }
 
-.MultiUserChat .ChatMessageBlock .msg .msgText:not(:has(.ChatMessageInvite):not(:has(.chatImageContainer))) {
-	padding: 10px 12px;
+/* Unwrap form wrapper so send button aligns at capsule end */
+.chatEntry .chatEntryControls {
+	display: contents !important;
 }
 
-/* Message Bubble Radius */
-.MultiUserChat .ChatMessageBlock .msg .msgText {
-	border-radius: var(--corner-radius-large) !important;
+/* CRITICAL for js/chat-anim.js: auto-growing textarea */
+.chatEntry textarea,
+.chatEntry .chatTextarea {
+	flex: 1 1 0 !important;
+	min-width: 0;
+	field-sizing: content;
+	scrollbar-width: none;
+	height: auto !important;
+	min-height: 40px;
+	max-height: 142px;
+	padding: 9.74px 8px 9.74px 14px !important;
+	margin: 0 !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	font-family: inherit !important;
+	font-size: 13.5px !important;
+	line-height: 1.52 !important;
+	box-sizing: border-box !important;
 }
 
-/* Chat Images */
-.chatImageContainer,
-.chatImageContainer img,
-.MultiUserChat .ChatMessageBlock .msg .msgText:has(img) {
-	border-radius: var(--corner-radius-medium);
+.chatEntry textarea::placeholder,
+.chatEntry .chatTextarea::placeholder {
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.6)) !important;
 }
 
-/* ========================================
-   Voice Controls
-   ======================================== */
+.chatEntry textarea:focus,
+.chatEntry .chatTextarea:focus {
+	background: transparent !important;
+	border: none !important;
+	outline: none !important;
+}
+
+/* Circular 40x40px Send Button */
+.chatEntry button[type="submit"].chatSubmitButton {
+	order: 1;
+	width: 40px !important;
+	min-width: 40px !important;
+	max-width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
+	max-height: 40px !important;
+	margin: 0 0 0 4px !important;
+	padding: 0 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50% !important;
+	border: none !important;
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 42%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 62%, transparent) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+	transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatEntry button[type="submit"].chatSubmitButton svg {
+	width: 17px !important;
+	height: 17px !important;
+	margin: 0 !important;
+}
+
+.chatEntry button[type="submit"].chatSubmitButton:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 60%, var(--fl-subtle, rgba(255, 255, 255, 0.08))) !important;
+}
+
+.chatEntry button[type="submit"].chatSubmitButton:active:not(:disabled) {
+	transform: scale(0.92);
+}
+
+.chatEntry button[type="submit"].chatSubmitButton:disabled,
+.chatEntry button[type="submit"].chatSubmitButton.disabled {
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.045)) !important;
+	box-shadow: none !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.38)) !important;
+	opacity: 0.6;
+	cursor: default !important;
+}
+
+/* 36x36px Action Buttons (Emoticon, Attachment, Voice) */
+.chatEntry .chatEntryActionsContainer,
+.chatEntry .chatEntryActionsGroup {
+	flex: none;
+	height: 40px !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+	gap: 2px;
+}
+
+.chatEntry .EmoticonPickerButton,
+.chatEntry .EmbedButton,
+.chatEntry .VoiceToggle {
+	flex: none !important;
+	width: 36px !important;
+	min-width: 36px !important;
+	max-width: 36px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	max-height: 36px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	position: relative !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50% !important;
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72)) !important;
+	box-sizing: border-box;
+	transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+.chatEntry .EmoticonPickerButton:hover,
+.chatEntry .EmbedButton:hover,
+.chatEntry .VoiceToggle:hover:not(.Disabled) {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1)) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.chatEntry .EmoticonPickerButton svg,
+.chatEntry .EmbedButton svg {
+	width: 18px !important;
+	height: 18px !important;
+	transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatEntry .EmoticonPickerButton .tool-tip-source {
+	display: flex;
+}
+
+.chatEntry .EmoticonPickerButton:active svg,
+.chatEntry .EmbedButton:active svg,
+.chatEntry .VoiceToggle:active:not(.Disabled) svg {
+	transform: scale(0.84);
+}
+
+.chatEntry .ChatMessageEntryVoice {
+	width: auto !important;
+	height: 40px !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	outline: none;
+}
+
+.chatEntry .VoiceToggle .VoiceToggleIconCtn {
+	position: static !important;
+	width: 19px !important;
+	height: 19px !important;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	color: inherit !important;
+}
+
+.chatEntry .VoiceToggle .VoiceToggleIconCtn svg {
+	width: 19px !important;
+	height: 19px !important;
+	margin: 0 !important;
+	transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatEntry .VoiceToggle.Disabled {
+	opacity: 0.5 !important;
+	cursor: default !important;
+}
+
+/* Active Voice Pill inside Chat Entry */
+.chatEntry .ChatMessageEntryVoice.Active {
+	flex: none;
+	min-width: 0;
+	max-width: none;
+	padding: 0 2px !important;
+	border-radius: 20px;
+	background: var(--fl-ingame-bg, rgba(74, 222, 128, 0.14)) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 32%, transparent) !important;
+}
+
+.chatEntry .ChatMessageEntryVoice .buttonsContainer,
+.chatEntry .activeVoiceButtons {
+	align-items: center;
+	gap: 2px;
+}
+
+.chatEntry .activeVoiceControls {
+	background: none;
+	border: none;
+}
+
+.chatEntry .activeVoiceButtons {
+	width: auto;
+	height: auto;
+	padding: 0;
+}
+
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 36px;
+	max-width: 36px;
+	min-height: 36px;
+	max-height: 36px;
+	margin: 0;
+	border-radius: 50%;
+	cursor: pointer;
+	transition: background-color 0.14s ease;
+}
+
+.chatEntry .VoiceToggle.Active,
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton svg {
+	color: var(--fl-ingame, #86efac) !important;
+}
+
+.chatEntry .VoiceToggle.Active svg {
+	color: inherit !important;
+}
+
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton:is(.disabled, .NoMicrophone) svg {
+	color: var(--fl-danger, #f87171) !important;
+}
+
+.chatEntry .activeVoiceButtons .VoiceControlPanelButton:hover {
+	background: color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 24%, transparent);
+}
+
+.chatEntry .VoiceToggle.Active:hover {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 34%, transparent) !important;
+	color: var(--fl-text, #f1f5f9) !important;
+}
+
+.chatEntry .activeVoiceButtons .VoiceIconCtn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0;
+}
+
+.chatEntry .activeVoiceButtons .VoiceIconCtn svg {
+	width: 19px;
+	height: 19px;
+	margin: 0;
+	padding: 0;
+	fill: currentColor;
+}
+
+.chatEntry .ChatMessageEntryVoice .activeVoicePushToTalk {
+	top: auto;
+	bottom: 1px;
+	left: 40px;
+	right: 2px;
+	width: auto;
+	margin: 0;
+	background: none;
+	font-size: 9px;
+	line-height: 10px;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.78));
+	pointer-events: none;
+}
+
+/* ---- File Upload Card ---- */
+
+.chatEntry .chatUploadContainer {
+	inset-inline-start: 0;
+	bottom: calc(100% + var(--lm-entry-gap));
+	box-sizing: border-box;
+	width: 276px;
+	margin: 0;
+	padding: 12px;
+	gap: 8px;
+	border-radius: var(--corner-radius-medium, 12px);
+	color: var(--fl-text, #f1f5f9);
+}
+
+.chatUploadContainer .chatFileUploadPreview {
+	border-radius: var(--corner-radius-small, 8px);
+	box-shadow: 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.12));
+}
+
+.chatUploadContainer .SVGIcon_Video {
+	border-radius: var(--corner-radius-small, 8px);
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.06));
+	fill: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+}
+
+.chatUploadContainer .chatFileUploadFileName,
+.chatUploadContainer .chatFileUploadProgressName {
+	max-width: 100%;
+	padding: 0;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	overflow-wrap: anywhere;
+}
+
+.chatUploadContainer .chatFileUploadErrorDescription {
+	margin: 0;
+	text-align: center;
+}
+
+.chatUploadContainer .chatFileUploadCancel {
+	top: 6px;
+	inset-inline-end: 6px;
+	border-radius: var(--corner-radius-small, 8px);
+	background: var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.56));
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.16));
+	transition: background-color 0.12s ease;
+}
+
+.chatUploadContainer .chatFileUploadCancel:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.16));
+}
+
+.chatUploadContainer .chatFileUploadBtn {
+	width: 100%;
+	margin: 0;
+}
+
+.chatUploadContainer .spoilerCheckBox {
+	display: flex;
+	align-items: center;
+	width: auto;
+	margin: 0;
+	padding: 2px 4px;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+}
+
+.chatUploadContainer .DialogCheckbox {
+	width: 16px;
+	height: 16px;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.08)) !important;
+	border-radius: var(--corner-radius-extra-small, 4px);
+	box-shadow: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.16));
+	transition: background-color 0.12s ease;
+}
+
+.chatUploadContainer .spoilerCheckBox:hover .DialogCheckbox {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.14)) !important;
+}
+
+.chatUploadContainer .DialogCheckbox.Active {
+	background: color-mix(in srgb, var(--fl-accent, #aac7ff) 55%, var(--fl-capsule-bg, rgba(var(--main, 0, 0, 0), 0.5))) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-accent, #aac7ff) 80%, transparent);
+}
+
+.chatUploadContainer .DialogCheckbox svg {
+	display: block;
+	width: 12px;
+	height: 12px;
+	margin: 2px;
+}
+
+.chatUploadContainer .DialogCheckbox svg path {
+	stroke: #ffffff;
+}
+
+.chatUploadContainer .chatFileUploadProgressBarContainer {
+	height: 6px;
+	border: none;
+	border-radius: var(--corner-radius-full, 999px);
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.1));
+	box-shadow: none;
+	cursor: default;
+}
+
+.chatUploadContainer .DialogProgressBar_Value {
+	border-radius: inherit;
+	background: var(--fl-accent, var(--md-sys-color-primary, #aac7ff));
+}
+
+/* ---- 1-on-1 Voice Room Controls Capsule ---- */
 
 .OneOnOneVoiceRoomControls {
+	box-sizing: border-box;
+	align-items: center;
+	gap: 8px;
+	width: auto;
+	height: 44px;
+	margin: 8px var(--lm-entry-gap) 0;
+	padding: 0 6px;
+	border-radius: 22px;
+}
+
+.OneOnOneVoiceRoomControls.OneOnOneVoiceActive {
+	box-shadow:
+		inset 0 1px 0 var(--glass-rim-top, rgba(255, 255, 255, 0.2)),
+		inset 0 0 0 1px color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 46%, transparent),
+		var(--glass-shadow-pill, 0 6px 20px rgba(0, 0, 0, 0.24));
+}
+
+.chatWindow > .OneOnOneVoice-anim-appear-active,
+.chatWindow > .OneOnOneVoice-anim-enter-active,
+.chatWindow > .OneOnOneVoice-anim-exit:not(.OneOnOneVoice-anim-exit-active) {
+	height: 52px;
+}
+
+.OneOnOneVoiceRoomControls .VoiceToggleIconCtn,
+.OneOnOneVoiceRoomControls .OneOnOneVoiceClose {
+	position: static;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin: 0;
+	border-radius: 50%;
 	background: transparent;
-	box-shadow: unset;
-	padding-top: 6px;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.72));
+	cursor: pointer;
+	transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.ChatMessageEntryVoice.pushToTalkEnabled .activeVoicePushToTalk,
-.ChatMessageEntryVoice.Active .VoiceControlPanelButton.ToggleVoiceOutputButton,
-.ChatMessageEntryVoice.Active .VoiceControlPanelButton.ToggleMicrophoneButton {
-	border-radius: var(--corner-radius-extra-large);
+.OneOnOneVoiceRoomControls .VoiceToggleIconCtn:hover,
+.OneOnOneVoiceRoomControls .OneOnOneVoiceClose:hover {
+	background: var(--fl-hover, rgba(255, 255, 255, 0.1));
+	color: var(--fl-text, #f1f5f9);
 }
 
-/* ========================================
-   Scroll & Misc
-   ======================================== */
-
-/* Scroll To Bottom */
-.ScrollToBottomButton {
-	right: 24px;
-	bottom: 6px;
-	left: unset !important;
-	top: unset !important;
-	box-shadow: unset;
+.OneOnOneVoiceRoomControls .VoiceToggleIconCtn svg {
+	width: 18px;
+	height: 18px;
+	margin: 0;
 }
 
-.ScrollToBottomButton>span {
-	padding: 12px;
-	border-radius: var(--corner-radius-medium);
-	box-shadow: unset;
+.OneOnOneVoiceRoomControls .OneOnOneVoiceMembers {
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
 }
 
-/* Time Divider */
-.timeDivision .preHorizDivider {
-	width: 38%;
+.OneOnOneVoiceRoomControls .OneOnOneVoiceMembers > div {
+	gap: 6px;
 }
 
-/* Reactions */
-.UA15KlVbtDSJkqSpIAMIN {
-	border: unset;
-	border-radius: var(--corner-radius-small);
+.OneOnOneVoiceRoomControls .OneOnOneVoiceStatusLabel {
+	order: 1;
+	flex: 1;
+	margin: 0;
+	color: var(--fl-text-dim, rgba(203, 213, 225, 0.78));
 }
 
-/* Options on Hold */
-._3qYm9oxf8MdyvQDJgbfCrF ._10OzYaCdn7cgVMec9ozEJG {
-	top: -28px;
-	right: -28px;
-	box-shadow: unset;
-	border: unset;
-	border-radius: var(--corner-radius-full);
+.OneOnOneVoiceRoomControls .inviteButton {
+	order: 2;
+	flex: none;
+	height: 30px;
+	min-height: 0;
+	margin: 0 !important;
+	padding: 0 14px;
+	border-radius: var(--corner-radius-full, 999px);
+	background: color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 24%, transparent) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 48%, transparent);
+	color: var(--fl-text, #f1f5f9) !important;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1 !important;
+	white-space: nowrap;
+}
+
+.OneOnOneVoiceRoomControls .inviteButton:hover {
+	background: color-mix(in srgb, var(--fl-ingame-rail, #4ade80) 36%, transparent) !important;
+}
+
+.OneOnOneVoiceRoomControls .inviteButtonDeclineVoice,
+.OneOnOneVoiceRoomControls:is(.WaitingForPartner, .OneOnOneVoiceActive) .inviteButtonJoinVoice {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 24%, transparent) !important;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fl-danger, #f87171) 48%, transparent);
+}
+
+.OneOnOneVoiceRoomControls .inviteButtonDeclineVoice:hover,
+.OneOnOneVoiceRoomControls:is(.WaitingForPartner, .OneOnOneVoiceActive) .inviteButtonJoinVoice:hover {
+	background: color-mix(in srgb, var(--fl-danger, #f87171) 38%, transparent) !important;
+}
+
+.OneOnOneVoiceRoomControls .friend {
+	width: auto !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarHolder {
+	position: relative;
+	width: 28px !important;
+	height: 28px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: 50% !important;
+	transform: none !important;
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarHolder img.avatar {
+	display: block;
+	box-sizing: border-box;
+	width: 28px !important;
+	height: 28px !important;
+	border: none !important;
+	border-radius: 50% !important;
+	box-shadow: none !important;
+}
+
+.OneOnOneVoiceRoomControls .friend.emptyFriend .avatarHolder img.avatar {
+	border: 1px dashed var(--glass-rim-edge, rgba(255, 255, 255, 0.3)) !important;
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.06)) !important;
+}
+
+.OneOnOneVoiceRoomControls .friend.speaking .avatarHolder {
+	box-shadow: 0 0 0 2px var(--fl-ingame-rail, #4ade80);
+}
+
+.OneOnOneVoiceRoomControls .friend .avatarStatus {
+	display: none !important;
+}
+
+/* ---- Group Chat Side Panels ---- */
+
+.chatRoomVoiceChannelsGroup,
+.chatRoomTextChannelsGroup,
+.ChatRoomGroupDialog .chatRoomRightPanel,
+.ChatRoomGroupDialog .chatRoomMembers {
+	background: var(--fl-subtle, rgba(255, 255, 255, 0.04)) !important;
+	background-image: none !important;
+	border-left: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+}
+
+.ChatRoomGroupDialog .chatRoomGroupHeader {
+	background: var(--fl-header-bg, rgba(var(--main, 0, 0, 0), 0.24)) !important;
+	border-bottom: 1px solid var(--glass-rim-edge, rgba(255, 255, 255, 0.12)) !important;
+}
+
+/* ---- Reduced Motion & Thin Modern Scrollbars ---- */
+
+@media (prefers-reduced-motion: reduce) {
+	html.friendsui-container *,
+	html.friendsui-container *::before,
+	html.friendsui-container *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+html.friendsui-container ::-webkit-scrollbar {
+	width: 5px;
+	height: 5px;
+}
+
+html.friendsui-container ::-webkit-scrollbar-thumb {
+	background: var(--fl-scrollbar, rgba(255, 255, 255, 0.18));
+	border-radius: 999px;
+}
+
+html.friendsui-container ::-webkit-scrollbar-thumb:hover {
+	background: var(--fl-scrollbar-hover, rgba(255, 255, 255, 0.34));
+}
+
+html.friendsui-container ::-webkit-scrollbar-track {
+	background: transparent;
 }

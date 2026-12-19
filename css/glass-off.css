@@ -1,0 +1,27 @@
+/* ========================================
+   Steam Leimu — Glass Material Off
+   Disables SVG refraction and hides all glass sliders in Millennium settings.
+   ======================================== */
+
+:root {
+    --leimu-liquid: 0;
+    --leimu-glass-mode: off;
+
+    --fl-pane-bg: rgba(var(--main), 0.48);
+    --fl-header-bg: rgba(var(--main), 0.40);
+    --fl-capsule-bg: rgba(var(--main), 0.58);
+    --fl-bubble-bg: rgba(var(--main), 0.50);
+    --fl-pane-filter: none;
+    --fl-bubble-filter: none;
+    --fl-capsule-filter: none;
+    --fl-pane-noise: none;
+    --fl-pane-rim: inset 0 0 0 1px var(--glass-rim-edge, rgba(255, 255, 255, 0.10));
+}
+
+[data-condition="Liquid Opacity"],
+[data-condition="Refraction"],
+[data-condition="Liquid Blur"],
+[data-condition="Acrylic Blur"],
+[data-condition="Acrylic Opacity"] {
+    display: none !important;
+}

@@ -13,6 +13,9 @@
 	--raw-rgba: 123, 123, 123, 0.5;
 	--msg-hover: #292c34;
 	--fonts: #c6d4e0;
+	--text-contrast: #ffffff;
+	--text-contrast-muted: rgba(255, 255, 255, 0.85);
+	--text-shadow-contrast: 0 1px 2px rgba(0, 0, 0, 0.55);
 
 	/* Surface Colors */
 	--md-sys-color-surface: rgb(17, 19, 24);
@@ -80,6 +83,53 @@
 	--glass-blur: 20px;
 	--glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 	--glass-highlight: rgba(255, 255, 255, 0.05);
+
+	/* Adaptive Glass Tokens (Dark) */
+	--glass-tint: rgb(18, 23, 34);
+	--glass-light-boost: 0%;
+	--glass-pane-brightness: 1.04;
+	--glass-pill-brightness: 0.94;
+	--glass-rim-top: rgba(255, 255, 255, 0.32);
+	--glass-rim-edge: rgba(255, 255, 255, 0.12);
+	--glass-rim-bottom: rgba(0, 0, 0, 0.25);
+	--glass-acrylic-rim-top: rgba(255, 255, 255, 0.14);
+	--glass-acrylic-rim-edge: rgba(255, 255, 255, 0.09);
+	--glass-shadow-pane: none;
+	--glass-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.18);
+	--glass-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25);
+
+	/* Morph Nav Menu (Dark) */
+	--leimu-morph-bg-host: rgba(18, 21, 28, 0.94);
+	--leimu-morph-bg-inpage: rgba(var(--main), 0.65);
+	--leimu-morph-border: rgba(255, 255, 255, 0.14);
+	--leimu-morph-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	--leimu-morph-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.25);
+	--leimu-morph-text: var(--text-contrast, #ffffff);
+	--leimu-morph-item-hover: rgba(170, 199, 255, 0.22);
+	--leimu-morph-item-hover-text: #ffffff;
+	--leimu-morph-sep: rgba(255, 255, 255, 0.12);
+	--leimu-morph-trigger-active: rgba(255, 255, 255, 0.10);
+
+	/* Friends & Chat Tokens (Dark) */
+	--fl-accent: var(--md-sys-color-primary, rgb(170, 199, 255));
+	--fl-text: var(--text-contrast, #ffffff);
+	--fl-text-muted: rgba(233, 237, 243, 0.78);
+	--fl-text-dim: rgba(203, 213, 225, 0.60);
+	--fl-hover: rgba(255, 255, 255, 0.09);
+	--fl-subtle: rgba(255, 255, 255, 0.05);
+	--fl-selected: color-mix(in srgb, var(--fl-accent) 26%, transparent);
+	--fl-online: #57cbde;
+	--fl-ingame: #86efac;
+	--fl-ingame-rail: #4ade80;
+	--fl-ingame-bg: rgba(74, 222, 128, 0.14);
+	--fl-away: #fde047;
+	--fl-away-rail: #eab308;
+	--fl-away-bg: rgba(251, 191, 36, 0.12);
+	--fl-offline: #898989;
+	--fl-danger: #f87171;
+	--fl-status-ring: rgb(18, 23, 34);
+	--fl-scrollbar: rgba(255, 255, 255, 0.18);
+	--fl-scrollbar-hover: rgba(255, 255, 255, 0.34);
 }
 
 ._2-O4ZG0KrnSrzISHBKctFQ:hover {
